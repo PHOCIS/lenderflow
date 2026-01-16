@@ -52,7 +52,8 @@ export default function Accounts() {
                                                 </p>
                                             )}
                                             <p className="text-sm" style={{ color: '#9AA5A0' }}>
-                                                {account.accountNumber} • {account.apyRate || 0}% APY
+                                                {account.accountNumber} • {account.clientApyRate || 0}% APY
+                                                {account.isMasterAccount && ' • Master'}
                                             </p>
                                         </div>
                                         <Badge style={{ backgroundColor: '#31C16B20', color: '#31C16B' }}>

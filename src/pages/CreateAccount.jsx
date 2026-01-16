@@ -65,24 +65,32 @@ export default function CreateAccountPage() {
             });
 
             // Set APY based on category
-            let apyRate = 0;
-            let apyEligible = false;
+            let clientApyRate = 0;
             
             if (category === 'INTEREST_EARNING_1PCT') {
-                apyRate = 1.00;
-                apyEligible = true;
+                clientApyRate = 1.00;
             } else if (category === 'SIDECAR_3PCT') {
-                apyRate = 3.00;
-                apyEligible = true;
+                clientApyRate = 3.00;
             }
+
+            const grossApyRate = 3.0;
+            const netApyRate = grossApyRate - clientApyRate;
+
+            // Check if this is the first account (will be master)
+            const existingAccounts = await base44.entities.PassportAccount.filter({
+                customerExternalId: customers[0].externalId
+            });
+            const isMasterAccount = existingAccounts.length === 0;
 
             // Update with all details
             await base44.entities.PassportAccount.update(result.data.account.id, {
                 loanNumber: accountData.loanNumber,
                 nickname: accountData.nickname,
                 accountCategory: category,
-                apyRate,
-                apyEligible,
+                isMasterAccount,
+                grossApyRate,
+                clientApyRate,
+                netApyRate,
                 finalClosingStatementUrl: accountData.finalClosingStatement,
                 finalHudUrl: accountData.finalHud,
                 jvAgreementUrl: accountData.jvAgreement
@@ -93,7 +101,9 @@ export default function CreateAccountPage() {
                 loanNumber: accountData.loanNumber, 
                 nickname: accountData.nickname,
                 accountCategory: category,
-                apyRate
+                isMasterAccount,
+                clientApyRate,
+                netApyRate
             });
             setNeedsDisclosures(true);
         } catch (error) {
@@ -129,8 +139,8 @@ export default function CreateAccountPage() {
                                     <p><strong style={{ color: '#31C16B' }}>Account Created:</strong></p>
                                     <p>Nickname: {account.nickname || 'None'}</p>
                                     <p>Loan Number: {account.loanNumber || 'None'}</p>
-                                    <p>Account Type: Clearing Account</p>
-                                    <p>Your APY Rate: {account.apyRate}%</p>
+                                    <p>Account Type: {account.isMasterAccount ? 'Master Clearing Account' : 'Sub-Account'}</p>
+                                    <p>Your APY Rate: {account.clientApyRate}%</p>
                                 </div>
                             </div>
 

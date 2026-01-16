@@ -1,0 +1,154 @@
+import React from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { DollarSign, TrendingUp, Percent } from 'lucide-react';
+
+export default function AdminRevenue() {
+    const { data: accounts, isLoading } = useQuery({
+        queryKey: ['accounts-admin'],
+        queryFn: () => base44.entities.PassportAccount.list('-created_date'),
+        initialData: []
+    });
+
+    const { data: earnings, isLoading: earningsLoading } = useQuery({
+        queryKey: ['apy-earnings'],
+        queryFn: () => base44.entities.ApyEarning.list('-created_date', 100),
+        initialData: []
+    });
+
+    const totalNetRevenue = accounts.reduce((sum, acc) => {
+        const avgBalance = acc.balance || 0;
+        const netApyRate = acc.netApyRate || 0;
+        const monthlyRevenue = (avgBalance * (netApyRate / 100)) / 12;
+        return sum + monthlyRevenue;
+    }, 0);
+
+    const totalGrossRevenue = accounts.reduce((sum, acc) => {
+        const avgBalance = acc.balance || 0;
+        const grossApyRate = acc.grossApyRate || 3.0;
+        const monthlyRevenue = (avgBalance * (grossApyRate / 100)) / 12;
+        return sum + monthlyRevenue;
+    }, 0);
+
+    const totalClientRevenue = totalGrossRevenue - totalNetRevenue;
+
+    return (
+        <div className="min-h-screen p-6" style={{ backgroundColor: '#021D12' }}>
+            <div className="max-w-7xl mx-auto">
+                <h1 className="text-3xl font-bold mb-8" style={{ color: '#31C16B' }}>
+                    Revenue Dashboard (Admin)
+                </h1>
+
+                <div className="grid md:grid-cols-3 gap-6 mb-8">
+                    <Card style={{ backgroundColor: '#021D1240', borderColor: '#31C16B40' }}>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                            <CardTitle className="text-sm" style={{ color: '#9AA5A0' }}>
+                                Est. Monthly Gross Revenue
+                            </CardTitle>
+                            <DollarSign className="w-4 h-4" style={{ color: '#31C16B' }} />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold" style={{ color: '#31C16B' }}>
+                                ${totalGrossRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </div>
+                            <p className="text-xs mt-1" style={{ color: '#9AA5A0' }}>
+                                3.0% APY from Wells Fargo
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                    <Card style={{ backgroundColor: '#021D1240', borderColor: '#31C16B40' }}>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                            <CardTitle className="text-sm" style={{ color: '#9AA5A0' }}>
+                                Client Revenue Share
+                            </CardTitle>
+                            <TrendingUp className="w-4 h-4" style={{ color: '#31C16B' }} />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold" style={{ color: '#ADE6C4' }}>
+                                ${totalClientRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </div>
+                            <p className="text-xs mt-1" style={{ color: '#9AA5A0' }}>
+                                Paid to clients
+                            </p>
+                        </CardContent>
+                    </Card>
+
+                    <Card style={{ backgroundColor: '#021D1240', borderColor: '#31C16B40' }}>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                            <CardTitle className="text-sm" style={{ color: '#9AA5A0' }}>
+                                Est. Monthly Net Revenue
+                            </CardTitle>
+                            <Percent className="w-4 h-4" style={{ color: '#31C16B' }} />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold" style={{ color: '#31C16B' }}>
+                                ${totalNetRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </div>
+                            <p className="text-xs mt-1" style={{ color: '#9AA5A0' }}>
+                                PHOCIS retention
+                            </p>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                <Card style={{ backgroundColor: '#021D1240', borderColor: '#31C16B40' }}>
+                    <CardHeader>
+                        <CardTitle style={{ color: '#31C16B' }}>Account Revenue Breakdown</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="space-y-4">
+                            {accounts.map(account => {
+                                const balance = account.balance || 0;
+                                const grossMonthly = (balance * ((account.grossApyRate || 3.0) / 100)) / 12;
+                                const clientMonthly = (balance * ((account.clientApyRate || 0) / 100)) / 12;
+                                const netMonthly = grossMonthly - clientMonthly;
+
+                                return (
+                                    <div key={account.id} className="p-4 rounded border" style={{ borderColor: '#31C16B40', backgroundColor: '#021D12' }}>
+                                        <div className="flex justify-between items-start mb-2">
+                                            <div>
+                                                <p className="font-medium" style={{ color: '#31C16B' }}>
+                                                    {account.nickname || account.loanNumber || account.accountNumber}
+                                                </p>
+                                                <p className="text-sm" style={{ color: '#9AA5A0' }}>
+                                                    Balance: ${balance.toLocaleString()}
+                                                    {account.isMasterAccount && ' • Master'}
+                                                </p>
+                                            </div>
+                                            <Badge style={{ backgroundColor: '#31C16B20', color: '#31C16B' }}>
+                                                {account.accountCategory}
+                                            </Badge>
+                                        </div>
+                                        <div className="grid grid-cols-4 gap-4 text-sm">
+                                            <div>
+                                                <p style={{ color: '#9AA5A0' }}>Gross APY</p>
+                                                <p style={{ color: '#ADE6C4' }}>{account.grossApyRate || 3.0}%</p>
+                                            </div>
+                                            <div>
+                                                <p style={{ color: '#9AA5A0' }}>Client APY</p>
+                                                <p style={{ color: '#ADE6C4' }}>{account.clientApyRate || 0}%</p>
+                                            </div>
+                                            <div>
+                                                <p style={{ color: '#9AA5A0' }}>Net APY</p>
+                                                <p style={{ color: '#31C16B' }}>{account.netApyRate || 0}%</p>
+                                            </div>
+                                            <div>
+                                                <p style={{ color: '#9AA5A0' }}>Est. Monthly Net</p>
+                                                <p style={{ color: '#31C16B' }} className="font-bold">
+                                                    ${netMonthly.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+        </div>
+    );
+}

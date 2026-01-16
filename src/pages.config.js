@@ -7,6 +7,7 @@ import DrawRequests from './pages/DrawRequests';
 import Exceptions from './pages/Exceptions';
 import Testing from './pages/Testing';
 import Transactions from './pages/Transactions';
+import AdminRevenue from './pages/AdminRevenue';
 import __Layout from './Layout.jsx';
 
 
@@ -20,6 +21,7 @@ export const PAGES = {
     "Exceptions": Exceptions,
     "Testing": Testing,
     "Transactions": Transactions,
+    "AdminRevenue": AdminRevenue,
 }
 
 export const pagesConfig = {

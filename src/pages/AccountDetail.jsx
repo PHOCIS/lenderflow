@@ -91,7 +91,8 @@ export default function AccountDetailPage() {
                                     </p>
                                 )}
                                 <p className="text-sm mt-1" style={{ color: '#9AA5A0' }}>
-                                    Your APY: {account.apyRate || 0}%
+                                    Your APY: {account.clientApyRate || 0}%
+                                    {account.isMasterAccount && ' • Master Account'}
                                 </p>
                             </div>
                             <Badge style={{ backgroundColor: '#31C16B20', color: '#31C16B' }}>

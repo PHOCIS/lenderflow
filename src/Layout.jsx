@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { LayoutDashboard, Briefcase, FileText, Wallet, ArrowLeftRight, AlertCircle, LogOut } from 'lucide-react';
+import { LayoutDashboard, Briefcase, FileText, Wallet, ArrowLeftRight, AlertCircle, DollarSign, LogOut } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
 export default function Layout({ children, currentPageName }) {
@@ -11,7 +11,8 @@ export default function Layout({ children, currentPageName }) {
         { name: 'Create Account', icon: Wallet, page: 'CreateAccount' },
         { name: 'Draw Requests', icon: FileText, page: 'DrawRequests' },
         { name: 'Transactions', icon: ArrowLeftRight, page: 'Transactions' },
-        { name: 'Exceptions', icon: AlertCircle, page: 'Exceptions' }
+        { name: 'Exceptions', icon: AlertCircle, page: 'Exceptions' },
+        { name: 'Revenue (Admin)', icon: DollarSign, page: 'AdminRevenue' }
     ];
 
     const handleLogout = () => {
