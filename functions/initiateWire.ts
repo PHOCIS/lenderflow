@@ -42,14 +42,24 @@ Deno.serve(async (req) => {
 
         const passportPayload = {
             externalId: idempotencyKey,
-            amount,
-            type: 'WIRE',
-            description,
+            method: 'WIRE',
+            type: 'REGULAR',
+            amount: amount.toString(),
+            purpose: description || 'Wire Transfer',
+            source: {
+                account: {
+                    id: account.passportId
+                }
+            },
             destination: {
                 externalAccount: {
                     id: externalBank.passportExternalAccountId
                 }
-            }
+            },
+            processingDetail: {
+                memo: description || 'Wire Transfer'
+            },
+            allowDuplicate: true
         };
 
         const passportResponse = await fetch(

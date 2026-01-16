@@ -42,14 +42,25 @@ Deno.serve(async (req) => {
 
         const passportPayload = {
             externalId: idempotencyKey,
-            amount,
-            type: 'ACH',
-            description,
+            method: 'ACH',
+            type: 'REGULAR',
+            amount: amount.toString(),
+            purpose: description || 'ACH Payment',
+            source: {
+                account: {
+                    id: account.passportId
+                }
+            },
             destination: {
                 externalAccount: {
                     id: externalBank.passportExternalAccountId
                 }
-            }
+            },
+            processingDetail: {
+                processingMode: 'FORWARD',
+                authType: 'WRITTEN'
+            },
+            allowDuplicate: true
         };
 
         const passportResponse = await fetch(
