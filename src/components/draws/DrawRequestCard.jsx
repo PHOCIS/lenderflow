@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { CheckCircle, XCircle, DollarSign, Clock, Send } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
-export default function DrawRequestCard({ draw, projects, onUpdateStatus, onExecutePayment }) {
+export default function DrawRequestCard({ draw, projects = [], onUpdateStatus, onExecutePayment, hasDrawApproverAccess }) {
     const [showApproval, setShowApproval] = useState(false);
     const [approvalData, setApprovalData] = useState({
         approvedAmount: draw.requestedAmount,
@@ -107,7 +107,7 @@ export default function DrawRequestCard({ draw, projects, onUpdateStatus, onExec
                 )}
 
                 {/* Admin actions */}
-                {draw.status === 'SUBMITTED' || draw.status === 'UNDER_REVIEW' ? (
+                {(draw.status === 'SUBMITTED' || draw.status === 'UNDER_REVIEW') && hasDrawApproverAccess ? (
                     <div className="pt-4 border-t border-slate-700">
                         {!showApproval ? (
                             <div className="flex gap-3">
@@ -167,8 +167,19 @@ export default function DrawRequestCard({ draw, projects, onUpdateStatus, onExec
                     </div>
                 ) : null}
 
+                {/* Pending approval notice for non-approvers */}
+                {(draw.status === 'SUBMITTED' || draw.status === 'UNDER_REVIEW') && !hasDrawApproverAccess && (
+                    <div className="pt-4 border-t border-slate-700">
+                        <div className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded">
+                            <p className="text-sm text-yellow-400">
+                                Awaiting review by authorized approver
+                            </p>
+                        </div>
+                    </div>
+                )}
+
                 {/* Execute payment for approved draws */}
-                {draw.status === 'APPROVED' && (
+                {draw.status === 'APPROVED' && hasDrawApproverAccess && (
                     <div className="pt-4 border-t border-slate-700">
                         {draw.paymentMethod === 'WIRE' ? (
                             <Button 

@@ -1,17 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Plus, CheckCircle, Clock, XCircle, AlertCircle } from 'lucide-react';
 import DrawRequestForm from '../components/draws/DrawRequestForm';
 import DrawRequestCard from '../components/draws/DrawRequestCard';
 
 export default function DrawRequests() {
+    const [user, setUser] = useState(null);
     const [showForm, setShowForm] = useState(false);
     const [selectedStatus, setSelectedStatus] = useState('all');
     const queryClient = useQueryClient();
+
+    useEffect(() => {
+        base44.auth.me().then(setUser);
+    }, []);
+
+    const hasDrawApproverAccess = user?.role === 'admin' || user?.customRoles?.includes('Draw Approver');
 
     const { data: draws, isLoading } = useQuery({
         queryKey: ['drawRequests'],
@@ -35,12 +43,11 @@ export default function DrawRequests() {
 
     const updateDrawStatus = useMutation({
         mutationFn: ({ id, status, approvedBy, approvalReason, approvedAmount }) => 
-            base44.entities.DrawRequest.update(id, {
+            base44.functions.invoke('updateDrawRequestStatus', {
+                drawRequestId: id,
                 status,
-                approvedBy,
-                approvedDate: status === 'APPROVED' ? new Date().toISOString() : undefined,
                 approvalReason,
-                approvedAmount: approvedAmount || undefined
+                approvedAmount
             }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['drawRequests'] });
@@ -71,6 +78,14 @@ export default function DrawRequests() {
         PAID: draws.filter(d => d.status === 'PAID').length
     };
 
+    if (!user) {
+        return (
+            <div className="min-h-screen p-6 flex items-center justify-center" style={{ backgroundColor: '#021D12' }}>
+                <div style={{ color: '#9AA5A0' }}>Loading...</div>
+            </div>
+        );
+    }
+
     return (
         <div className="min-h-screen p-6" style={{ backgroundColor: '#021D12' }}>
             <div className="max-w-7xl mx-auto">
@@ -87,6 +102,15 @@ export default function DrawRequests() {
                         New Draw Request
                     </Button>
                 </div>
+
+                {!hasDrawApproverAccess && (
+                    <Alert className="mb-6" style={{ backgroundColor: '#31C16B20', borderColor: '#31C16B40' }}>
+                        <AlertCircle className="w-4 h-4" style={{ color: '#31C16B' }} />
+                        <AlertDescription style={{ color: '#ADE6C4' }}>
+                            You can view and submit draw requests. Approval actions require Draw Approver role.
+                        </AlertDescription>
+                    </Alert>
+                )}
 
                 <div className="flex gap-3 mb-6 overflow-x-auto pb-2">
                     <Button
@@ -139,9 +163,11 @@ export default function DrawRequests() {
                     {filteredDraws.map(draw => (
                         <DrawRequestCard
                             key={draw.id}
-                            drawRequest={draw}
+                            draw={draw}
+                            projects={[]}
                             onUpdateStatus={updateDrawStatus.mutate}
                             onExecutePayment={executePayment.mutate}
+                            hasDrawApproverAccess={hasDrawApproverAccess}
                         />
                     ))}
                 </div>
