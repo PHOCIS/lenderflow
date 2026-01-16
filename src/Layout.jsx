@@ -9,10 +9,37 @@ import Footer from '@/components/Footer';
 
 export default function Layout({ children, currentPageName }) {
     const [user, setUser] = useState(null);
+    const [shouldRedirect, setShouldRedirect] = useState(false);
 
     useEffect(() => {
         base44.auth.me().then(setUser).catch(() => {});
     }, []);
+
+    const { data: customer } = useQuery({
+        queryKey: ['customer-check', user?.email],
+        queryFn: async () => {
+            const customers = await base44.entities.PassportCustomer.filter({ email: user.email });
+            return customers[0];
+        },
+        enabled: !!user
+    });
+
+    const { data: onboardingProgress } = useQuery({
+        queryKey: ['onboarding-check', customer?.externalId],
+        queryFn: async () => {
+            const progress = await base44.entities.OnboardingProgress.filter({ 
+                customerId: customer.externalId 
+            });
+            return progress[0];
+        },
+        enabled: !!customer
+    });
+
+    useEffect(() => {
+        if (customer && onboardingProgress && !onboardingProgress.onboardingComplete && currentPageName !== 'Onboarding') {
+            window.location.href = createPageUrl('Onboarding');
+        }
+    }, [customer, onboardingProgress, currentPageName]);
 
     const { data: unreadCount = 0 } = useQuery({
         queryKey: ['unread-notifications', user?.email],

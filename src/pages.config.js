@@ -9,6 +9,7 @@ import Testing from './pages/Testing';
 import Transactions from './pages/Transactions';
 import AdminRevenue from './pages/AdminRevenue';
 import Messages from './pages/Messages';
+import Onboarding from './pages/Onboarding';
 import __Layout from './Layout.jsx';
 
 
@@ -24,6 +25,7 @@ export const PAGES = {
     "Transactions": Transactions,
     "AdminRevenue": AdminRevenue,
     "Messages": Messages,
+    "Onboarding": Onboarding,
 }
 
 export const pagesConfig = {
