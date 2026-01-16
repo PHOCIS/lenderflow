@@ -17,10 +17,18 @@ export default function DrawRequestForm({ account, onSubmit, onCancel }) {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        
+        // Validate available balance
+        const requestedAmount = parseFloat(formData.requestedAmount);
+        if (requestedAmount > (account?.availableBalance || 0)) {
+            alert('Insufficient available balance for this draw request.');
+            return;
+        }
+        
         onSubmit({
             passportAccountId: account.id,
             drawNumber: formData.drawNumber,
-            requestedAmount: parseFloat(formData.requestedAmount),
+            requestedAmount,
             paymentMethod: formData.paymentMethod,
             notes: formData.notes,
             status: 'SUBMITTED',
@@ -40,10 +48,10 @@ export default function DrawRequestForm({ account, onSubmit, onCancel }) {
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="p-3 rounded" style={{ backgroundColor: '#31C16B20' }}>
                         <p className="text-sm font-medium" style={{ color: '#31C16B' }}>
-                            Account: {account?.nickname || account?.loanNumber || account?.accountNumber}
+                            Source Account (Locked): {account?.nickname || account?.loanNumber || account?.accountNumber}
                         </p>
                         <p className="text-xs mt-1" style={{ color: '#ADE6C4' }}>
-                            Available: ${(account?.availableBalance || 0).toLocaleString()}
+                            Available Balance: ${(account?.availableBalance || 0).toLocaleString()}
                         </p>
                     </div>
 
