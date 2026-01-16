@@ -5,6 +5,7 @@ import { LayoutDashboard, Briefcase, FileText, Wallet, ArrowLeftRight, AlertCirc
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
+import Footer from '@/components/Footer';
 
 export default function Layout({ children, currentPageName }) {
     const [user, setUser] = useState(null);
@@ -123,8 +124,11 @@ export default function Layout({ children, currentPageName }) {
             </div>
 
             {/* Main content */}
-            <div className="flex-1 overflow-auto">
-                {children}
+            <div className="flex-1 overflow-auto flex flex-col">
+                <div className="flex-1">
+                    {children}
+                </div>
+                <Footer />
             </div>
         </div>
     );
