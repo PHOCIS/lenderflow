@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { CheckCircle2, Circle } from 'lucide-react';
 import WelcomeStep from '../components/onboarding/WelcomeStep';
 import MasterAccountStep from '../components/onboarding/MasterAccountStep';
@@ -87,6 +88,17 @@ export default function OnboardingPage() {
         }
     };
 
+    const forceCompleteMutation = useMutation({
+        mutationFn: (reason) => base44.functions.invoke('markOnboardingComplete', {
+            customerId: customer.externalId,
+            reason
+        }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['onboarding-progress'] });
+            queryClient.invalidateQueries({ queryKey: ['onboarding-check'] });
+        }
+    });
+
     if (isLoading || !progress || !customer) {
         return (
             <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#021D12' }}>
@@ -112,6 +124,20 @@ export default function OnboardingPage() {
                     <p style={{ color: '#9AA5A0' }}>
                         Let's get your clearing platform set up in just a few steps
                     </p>
+                    {user?.role === 'admin' && (
+                        <Button
+                            onClick={() => {
+                                const reason = prompt('Reason for force complete:');
+                                if (reason) forceCompleteMutation.mutate(reason);
+                            }}
+                            variant="outline"
+                            size="sm"
+                            className="mt-4"
+                            style={{ borderColor: '#31C16B40', color: '#9AA5A0' }}
+                        >
+                            Admin: Force Complete
+                        </Button>
+                    )}
                 </div>
 
                 {/* Progress Stepper */}
