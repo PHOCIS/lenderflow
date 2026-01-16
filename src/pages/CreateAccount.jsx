@@ -81,11 +81,14 @@ export default function CreateAccountPage() {
             const rateEffectiveFrom = new Date().toISOString().split('T')[0];
             const rateVersion = 'v1.0';
 
-            // Check if this is the first account (will be master)
+            // Check if master account exists
             const existingAccounts = await base44.entities.PassportAccount.filter({
                 customerExternalId: customers[0].externalId
             });
-            const isMasterAccount = existingAccounts.length === 0;
+            
+            const masterAccount = existingAccounts.find(acc => acc.isMasterAccount);
+            const isMasterAccount = !masterAccount; // First account becomes master
+            const parentMasterAccountId = masterAccount ? masterAccount.id : null;
 
             // Update with all details
             await base44.entities.PassportAccount.update(result.data.account.id, {
@@ -100,6 +103,7 @@ export default function CreateAccountPage() {
                 rateEffectiveFrom,
                 rateVersion,
                 isMasterAccount,
+                parentMasterAccountId,
                 finalClosingStatementUrl: accountData.finalClosingStatement,
                 finalHudUrl: accountData.finalHud,
                 jvAgreementUrl: accountData.jvAgreement,
