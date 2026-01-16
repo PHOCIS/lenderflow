@@ -1,0 +1,181 @@
+import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, Plus, DollarSign } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import DrawRequestForm from '../components/draws/DrawRequestForm';
+import DrawRequestCard from '../components/draws/DrawRequestCard';
+
+export default function AccountDetailPage() {
+    const [showDrawForm, setShowDrawForm] = useState(false);
+    const queryClient = useQueryClient();
+    
+    const accountId = new URLSearchParams(window.location.search).get('id');
+
+    const { data: account, isLoading: accountLoading } = useQuery({
+        queryKey: ['account', accountId],
+        queryFn: async () => {
+            const accounts = await base44.entities.PassportAccount.filter({ id: accountId });
+            return accounts?.[0];
+        },
+        enabled: !!accountId
+    });
+
+    const { data: project } = useQuery({
+        queryKey: ['project', account?.externalId],
+        queryFn: async () => {
+            const projects = await base44.entities.Project.filter({ 
+                passportAccountId: account.externalId 
+            });
+            return projects?.[0];
+        },
+        enabled: !!account
+    });
+
+    const { data: drawRequests, isLoading: drawsLoading } = useQuery({
+        queryKey: ['drawRequests', project?.id],
+        queryFn: () => base44.entities.DrawRequest.filter({ projectId: project.id }, '-created_date'),
+        initialData: [],
+        enabled: !!project
+    });
+
+    const createDrawMutation = useMutation({
+        mutationFn: (drawData) => base44.entities.DrawRequest.create(drawData),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['drawRequests'] });
+            setShowDrawForm(false);
+        }
+    });
+
+    const updateDrawStatusMutation = useMutation({
+        mutationFn: ({ id, status, approvedAmount, reason }) => 
+            base44.entities.DrawRequest.update(id, {
+                status,
+                approvedAmount,
+                approvalReason: reason,
+                reviewedDate: new Date().toISOString(),
+                approvedDate: status === 'APPROVED' ? new Date().toISOString() : undefined
+            }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['drawRequests'] });
+        }
+    });
+
+    const executePaymentMutation = useMutation({
+        mutationFn: (drawRequestId) => 
+            base44.functions.invoke('executeDrawPayment', { drawRequestId }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['drawRequests'] });
+        }
+    });
+
+    if (accountLoading) {
+        return <div className="p-6" style={{ color: '#ADE6C4' }}>Loading...</div>;
+    }
+
+    if (!account) {
+        return <div className="p-6" style={{ color: '#ADE6C4' }}>Account not found</div>;
+    }
+
+    return (
+        <div className="min-h-screen p-6" style={{ backgroundColor: '#021D12' }}>
+            <div className="max-w-7xl mx-auto">
+                <Link to={createPageUrl('Accounts')} className="flex items-center gap-2 mb-6" style={{ color: '#31C16B' }}>
+                    <ArrowLeft className="w-4 h-4" />
+                    Back to Accounts
+                </Link>
+
+                <Card className="mb-6" style={{ backgroundColor: '#021D1240', borderColor: '#31C16B40' }}>
+                    <CardHeader>
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <CardTitle style={{ color: '#31C16B' }}>
+                                    {account.nickname || account.loanNumber || 'Account'}
+                                </CardTitle>
+                                {account.loanNumber && (
+                                    <p className="text-sm mt-1" style={{ color: '#9AA5A0' }}>
+                                        Loan: {account.loanNumber}
+                                    </p>
+                                )}
+                            </div>
+                            <Badge style={{ backgroundColor: '#31C16B20', color: '#31C16B' }}>
+                                {account.status}
+                            </Badge>
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="grid md:grid-cols-3 gap-6">
+                            <div>
+                                <p className="text-sm" style={{ color: '#9AA5A0' }}>Balance</p>
+                                <p className="text-2xl font-bold" style={{ color: '#31C16B' }}>
+                                    ${(account.balance || 0).toLocaleString()}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-sm" style={{ color: '#9AA5A0' }}>Available</p>
+                                <p className="text-2xl font-bold" style={{ color: '#ADE6C4' }}>
+                                    ${(account.availableBalance || 0).toLocaleString()}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-sm" style={{ color: '#9AA5A0' }}>Account Number</p>
+                                <p className="text-lg font-mono" style={{ color: '#ADE6C4' }}>
+                                    {account.accountNumber}
+                                </p>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <div className="flex justify-between items-center mb-6">
+                    <h2 className="text-2xl font-bold" style={{ color: '#31C16B' }}>Draw Requests</h2>
+                    <Button
+                        onClick={() => setShowDrawForm(!showDrawForm)}
+                        style={{ backgroundColor: '#31C16B', color: '#021D12' }}
+                    >
+                        <Plus className="w-4 h-4 mr-2" />
+                        New Draw Request
+                    </Button>
+                </div>
+
+                {showDrawForm && project && (
+                    <div className="mb-6">
+                        <DrawRequestForm
+                            projects={[project]}
+                            onSubmit={createDrawMutation.mutate}
+                            onCancel={() => setShowDrawForm(false)}
+                        />
+                    </div>
+                )}
+
+                {!project && (
+                    <div className="text-center py-12" style={{ color: '#9AA5A0' }}>
+                        No project linked to this account. Create a project first.
+                    </div>
+                )}
+
+                {project && (
+                    <div className="space-y-4">
+                        {drawRequests.map(draw => (
+                            <DrawRequestCard
+                                key={draw.id}
+                                drawRequest={draw}
+                                onUpdateStatus={updateDrawStatusMutation.mutate}
+                                onExecutePayment={executePaymentMutation.mutate}
+                            />
+                        ))}
+                        {drawRequests.length === 0 && (
+                            <div className="text-center py-12" style={{ color: '#9AA5A0' }}>
+                                No draw requests for this account
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}

@@ -7,6 +7,7 @@ import Exceptions from './pages/Exceptions';
 import Documentation from './pages/Documentation';
 import Testing from './pages/Testing';
 import CreateAccount from './pages/CreateAccount';
+import AccountDetail from './pages/AccountDetail';
 import __Layout from './Layout.jsx';
 
 
@@ -20,6 +21,7 @@ export const PAGES = {
     "Documentation": Documentation,
     "Testing": Testing,
     "CreateAccount": CreateAccount,
+    "AccountDetail": AccountDetail,
 }
 
 export const pagesConfig = {
