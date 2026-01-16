@@ -166,24 +166,104 @@ Deno.serve(async (req) => {
                 });
 
                 if (transactions?.length) {
-                    await base44.asServiceRole.entities.Transaction.update(transactions[0].id, {
+                    const transaction = transactions[0];
+                    
+                    // Update transaction to RETURNED
+                    await base44.asServiceRole.entities.Transaction.update(transaction.id, {
                         status: 'RETURNED',
                         statusReason: `Return: ${returnData.returnDetail?.reason}`,
                         returnReason: returnData.returnDetail?.reason,
                         metadata: {
-                            ...transactions[0].metadata,
+                            ...transaction.metadata,
                             return: {
                                 code: returnData.returnDetail?.code,
                                 reason: returnData.returnDetail?.reason,
-                                amount: returnData.amount
+                                amount: returnData.amount,
+                                type: returnData.type
                             }
+                        }
+                    });
+
+                    // Update linked DrawRequest to RETURNED
+                    if (transaction.drawRequestId) {
+                        await base44.asServiceRole.entities.DrawRequest.update(transaction.drawRequestId, {
+                            status: 'RETURNED',
+                            reconciliationStatus: 'MATCHED'
+                        });
+
+                        // Get the draw request and project
+                        const drawRequests = await base44.asServiceRole.entities.DrawRequest.filter({
+                            id: transaction.drawRequestId
+                        });
+
+                        if (drawRequests?.length) {
+                            const drawRequest = drawRequests[0];
+                            
+                            // Freeze disbursements on the project
+                            if (drawRequest.projectId) {
+                                const projects = await base44.asServiceRole.entities.Project.filter({
+                                    id: drawRequest.projectId
+                                });
+
+                                if (projects?.length) {
+                                    await base44.asServiceRole.entities.Project.update(drawRequest.projectId, {
+                                        status: 'SUSPENDED',
+                                        metadata: {
+                                            ...projects[0].metadata,
+                                            suspendedDueToReturn: {
+                                                drawRequestId: transaction.drawRequestId,
+                                                transactionId: transaction.id,
+                                                returnReason: returnData.returnDetail?.reason,
+                                                returnCode: returnData.returnDetail?.code,
+                                                suspendedAt: new Date().toISOString()
+                                            }
+                                        }
+                                    });
+                                }
+                            }
+                        }
+                    }
+
+                    // Create Exception
+                    await base44.asServiceRole.entities.Exception.create({
+                        exceptionType: 'TRANSACTION_RETURNED',
+                        severity: 'HIGH',
+                        status: 'OPEN',
+                        entityType: 'Transaction',
+                        entityId: transaction.id,
+                        transactionId: transaction.id,
+                        drawRequestId: transaction.drawRequestId,
+                        title: `Transaction returned: ${returnData.returnDetail?.code}`,
+                        description: `ACH/Wire return received: ${returnData.returnDetail?.reason}`,
+                        amount: returnData.amount,
+                        returnReason: returnData.returnDetail?.reason,
+                        metadata: {
+                            returnCode: returnData.returnDetail?.code,
+                            returnType: returnData.type,
+                            returnAmount: returnData.amount,
+                            passportReturnId: returnData.id
+                        }
+                    });
+
+                    // Audit log
+                    await base44.asServiceRole.entities.AuditLog.create({
+                        eventType: 'TRANSACTION_RECONCILED',
+                        entityType: 'Transaction',
+                        entityId: transaction.id,
+                        action: 'TRANSACTION_RETURNED',
+                        afterState: returnData,
+                        metadata: {
+                            webhookId: eventId,
+                            returnCode: returnData.returnDetail?.code,
+                            returnReason: returnData.returnDetail?.reason,
+                            projectSuspended: !!transaction.drawRequestId
                         }
                     });
                 }
             }
         }
 
-        // Handle chargeback events
+        // Handle chargeback events (card-only, Phase 2)
         if (eventType === 'chargeback.created') {
             const chargebackData = data;
             const passportTransactionId = chargebackData.chargebackAgainst?.id?.toString();
@@ -207,6 +287,24 @@ Deno.serve(async (req) => {
                         }
                     });
 
+                    // Create Exception for chargeback
+                    await base44.asServiceRole.entities.Exception.create({
+                        exceptionType: 'CHARGEBACK_RECEIVED',
+                        severity: 'CRITICAL',
+                        status: 'OPEN',
+                        entityType: 'Transaction',
+                        entityId: transactions[0].id,
+                        transactionId: transactions[0].id,
+                        title: `Chargeback received: ${chargebackData.type}`,
+                        description: `Card chargeback: ${chargebackData.reason}`,
+                        amount: chargebackData.amount,
+                        metadata: {
+                            chargebackType: chargebackData.type,
+                            referenceNumber: chargebackData.referenceNumber,
+                            passportChargebackId: chargebackData.id
+                        }
+                    });
+
                     // Audit log
                     await base44.asServiceRole.entities.AuditLog.create({
                         eventType: 'TRANSACTION_RECONCILED',
@@ -215,8 +313,10 @@ Deno.serve(async (req) => {
                         action: 'CHARGEBACK_RECEIVED',
                         afterState: chargebackData,
                         metadata: {
+                            webhookId: eventId,
                             chargebackAmount: chargebackData.amount,
-                            chargebackReason: chargebackData.reason
+                            chargebackReason: chargebackData.reason,
+                            chargebackType: chargebackData.type
                         }
                     });
                 }

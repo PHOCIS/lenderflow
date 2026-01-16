@@ -85,27 +85,117 @@ export default function DocumentationPage() {
                                 name="cancelTransaction"
                                 passportEndpoint="POST /v1/transaction/id/<id>/cancel"
                                 headers={['Authorization: Bearer <JWT>', 'Content-Type: application/json']}
-                                requestFields={['reason (INCORRECTLY_CREATED/ON_CUSTOMER_REQUEST/INSUFFICIENT_FUNDS/OTHERS)', 'comment (if reason=OTHERS)']}
+                                requestFields={['reason (mandatory): INCORRECTLY_CREATED | ON_CUSTOMER_REQUEST | INSUFFICIENT_FUNDS | OTHERS', 'comment (required if reason=OTHERS)']}
                                 responseFields={['204 No Content']}
-                                entitiesUpdated={['Transaction (update status to FAILED)', 'AuditLog (create)']}
+                                entitiesUpdated={['Transaction (immediate: CANCEL_REQUESTED, final: from webhook)', 'AuditLog (create)', 'Validation: only SCHEDULED/PENDING can be cancelled']}
                             />
+
+                            <div className="p-4 rounded-lg my-4" style={{ backgroundColor: '#9AA5A020' }}>
+                                <p className="font-semibold mb-2" style={{ color: '#31C16B' }}>Cancel Transaction Validations:</p>
+                                <ul className="space-y-1" style={{ color: '#ADE6C4' }}>
+                                    <li>✓ reason is mandatory (400 if missing)</li>
+                                    <li>✓ reason must be one of: INCORRECTLY_CREATED, ON_CUSTOMER_REQUEST, INSUFFICIENT_FUNDS, OTHERS</li>
+                                    <li>✓ comment is required when reason = OTHERS (400 if missing)</li>
+                                    <li>✓ Only SCHEDULED or PENDING transactions can be cancelled (400 for other statuses)</li>
+                                    <li>✓ On success: immediate update to CANCEL_REQUESTED, final status from webhook</li>
+                                </ul>
+                            </div>
 
                             <EndpointDoc
                                 name="listPassportTransactions"
                                 passportEndpoint="POST /v1/transaction/list"
                                 headers={['Authorization: Bearer <JWT>', 'Content-Type: application/json']}
-                                requestFields={['criteria{filters[]}', 'sortOptions{sortBy, sortOrder}', 'pageNumber', 'pageSize']}
-                                responseFields={['resources[]', 'totalCount', 'returnedCount', 'hasMore']}
+                                requestFields={['filters[] (operator, key, values)', 'sortBy (id|createdOn|lastUpdatedOn)', 'sortOrder (ASC|DESC)', 'pageNumber', 'pageSize']}
+                                responseFields={['resources[] (id, externalId, amount, method, type, status, source, destination)', 'totalCount', 'returnedCount', 'pageNumber', 'offset', 'hasMore']}
                                 entitiesUpdated={['None (read-only)']}
                             />
+
+                            <div className="p-4 rounded-lg my-4" style={{ backgroundColor: '#31C16B20' }}>
+                                <p className="font-semibold mb-2" style={{ color: '#31C16B' }}>Transaction List Filter Keys (Operators):</p>
+                                <div className="grid md:grid-cols-2 gap-2 text-sm" style={{ color: '#ADE6C4' }}>
+                                    <div>
+                                        <p className="font-semibold mb-1">IDs & References:</p>
+                                        <ul className="space-y-1 text-xs">
+                                            <li>• id (eq, in, gt, gte, lt, lte)</li>
+                                            <li>• externalId (eq, in, like)</li>
+                                            <li>• source.account.id (eq, in)</li>
+                                            <li>• source.externalAccount.id (eq, in)</li>
+                                            <li>• source.card.id (eq, in)</li>
+                                            <li>• destination.account.id (eq, in)</li>
+                                            <li>• destination.externalAccount.id (eq, in)</li>
+                                            <li>• destination.address.id (eq, in)</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold mb-1">Attributes:</p>
+                                        <ul className="space-y-1 text-xs">
+                                            <li>• status (eq, in)</li>
+                                            <li>• type (eq, in)</li>
+                                            <li>• method (eq, in)</li>
+                                            <li>• amount (eq, in, gt, gte, lt, lte)</li>
+                                            <li>• scheduleDate (eq, gt, gte, lt, lte)</li>
+                                            <li>• statusDate (eq, gt, gte, lt, lte)</li>
+                                            <li>• createdOn (eq, gt, gte, lt, lte)</li>
+                                            <li>• lastUpdatedOn (eq, gt, gte, lt, lte)</li>
+                                            <li>• createdBy (eq)</li>
+                                            <li>• lastUpdatedBy (eq)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <p className="mt-2 text-sm font-semibold" style={{ color: '#31C16B' }}>Sorting: id, createdOn, lastUpdatedOn only</p>
+                            </div>
 
                             <EndpointDoc
                                 name="listPassportLedger"
                                 passportEndpoint="POST /v1/ledger/list"
                                 headers={['Authorization: Bearer <JWT>', 'Content-Type: application/json']}
-                                requestFields={['criteria{filters: account.id, isRealTime: true}', 'sortOptions', 'pageNumber', 'pageSize']}
-                                responseFields={['resources[] (ledger entries)', 'totalCount']}
-                                entitiesUpdated={['None (read-only)']}
+                                requestFields={['filters[] (account.id, isRealTime, customView, type, lastUpdatedOn)', 'sortOrder (ASC|DESC)', 'pageNumber', 'pageSize', 'isRealTime (default: true)', 'customView (default: false)']}
+                                responseFields={['resources[] (id, schedule, type, method, amount, ledgerDate, narration, currentBalance)', 'totalCount', 'returnedCount', 'pageNumber', 'offset', 'hasMore']}
+                                entitiesUpdated={['None (read-only)', 'Note: isRealTime=true for real-time pulls, customView=true for customer-facing view']}
+                            />
+
+                            <div className="p-4 rounded-lg my-4" style={{ backgroundColor: '#31C16B20' }}>
+                                <p className="font-semibold mb-2" style={{ color: '#31C16B' }}>Ledger List Specifications:</p>
+                                <div className="space-y-3 text-sm" style={{ color: '#ADE6C4' }}>
+                                    <div>
+                                        <p className="font-semibold">Filter Keys (Operators):</p>
+                                        <ul className="space-y-1 text-xs ml-4">
+                                            <li>• lastUpdatedOn (eq, gt, gte, lt, lte)</li>
+                                            <li>• type (eq) - CREDIT or DEBIT</li>
+                                            <li>• account.id (eq, in)</li>
+                                            <li>• account.externalId (eq, in)</li>
+                                            <li>• isRealTime (eq) - true for real-time pulls</li>
+                                            <li>• customView (eq) - true for customer-facing simplified view</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">Sorting:</p>
+                                        <ul className="space-y-1 text-xs ml-4">
+                                            <li>• lastUpdatedOn only (DESC or ASC)</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">Latency Reality:</p>
+                                        <ul className="space-y-1 text-xs ml-4">
+                                            <li>• List API can be delayed - use isRealTime=true for accurate pulls</li>
+                                            <li>• customView=true returns simplified view for customer display (not for sync)</li>
+                                            <li>• The ledger is truth, not the UI button</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">Persisted Fields:</p>
+                                        <p className="text-xs ml-4">id, schedule{'{'}id, url{'}'}, type, method, amount, ledgerDate, narration, groupId, scheduleClass, currentBalance, holdBalance, actualBalance, createdOn/By, lastUpdatedOn/By</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <EndpointDoc
+                                name="listPassportReturns"
+                                passportEndpoint="POST /v1/return/list"
+                                headers={['Authorization: Bearer <JWT>', 'Content-Type: application/json']}
+                                requestFields={['method (mandatory)', 'filters[]', 'sortBy', 'sortOrder', 'pageNumber', 'pageSize']}
+                                responseFields={['resources[] (return details)', 'totalCount', 'returnedCount', 'hasMore']}
+                                entitiesUpdated={['None (read-only)', 'On return webhook: Exception created, DrawRequest → RETURNED, Project → SUSPENDED']}
                             />
 
                             <EndpointDoc
@@ -194,12 +284,27 @@ export default function DocumentationPage() {
                             <div className="p-4 rounded-lg" style={{ backgroundColor: '#31C16B20' }}>
                                 <p className="font-semibold mb-2" style={{ color: '#31C16B' }}>Webhook Processing (Deterministic):</p>
                                 <ul className="space-y-1" style={{ color: '#ADE6C4' }}>
-                                    <li>• SNS subscription confirmation handled automatically</li>
+                                    <li>• SNS subscription confirmation: SubscriptionConfirmation message → GET SubscribeURL</li>
                                     <li>• Raw payload stored in WebhookEvent (immutable, append-only)</li>
-                                    <li>• Delivery ID uniqueness enforced (no duplicate processing)</li>
+                                    <li>• Delivery ID (MessageId) uniqueness enforced (no duplicate processing)</li>
                                     <li>• Status updates only from webhook-confirmed transitions</li>
                                     <li>• PAID status only on transaction.completed or transaction.settled</li>
-                                    <li>• Returns/chargebacks auto-create Exception + flip DrawRequest status</li>
+                                    <li>• Returns: auto-create Exception (HIGH severity) + DrawRequest → RETURNED + Project → SUSPENDED</li>
+                                    <li>• Chargebacks: auto-create Exception (CRITICAL severity) - card-only, Phase 2</li>
+                                    <li>• Failed webhook processing logged in WebhookEvent.processingError</li>
+                                </ul>
+                            </div>
+
+                            <div className="p-4 rounded-lg" style={{ backgroundColor: '#9AA5A020' }}>
+                                <p className="font-semibold mb-2" style={{ color: '#31C16B' }}>Return Handling (Auto-Freeze):</p>
+                                <ul className="space-y-1" style={{ color: '#ADE6C4' }}>
+                                    <li>1. Webhook: return.created received</li>
+                                    <li>2. Transaction → status: RETURNED, returnReason set</li>
+                                    <li>3. DrawRequest → status: RETURNED, reconciliationStatus: MATCHED</li>
+                                    <li>4. Project → status: SUSPENDED (freeze further disbursements)</li>
+                                    <li>5. Exception created: type=TRANSACTION_RETURNED, severity=HIGH, status=OPEN</li>
+                                    <li>6. AuditLog entry with return code/reason</li>
+                                    <li>7. Manual admin override required to resume project disbursements</li>
                                 </ul>
                             </div>
                         </div>

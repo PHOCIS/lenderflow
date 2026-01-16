@@ -11,67 +11,63 @@ Deno.serve(async (req) => {
 
         const payload = await req.json();
         const {
-            passportAccountExternalId,
-            startDate,
-            endDate,
+            filters = [],
+            sortOrder = 'DESC',
             pageNumber = 1,
-            pageSize = 100
+            pageSize = 100,
+            isRealTime = true,
+            customView = false
         } = payload;
-
-        // Get account
-        const accounts = await base44.asServiceRole.entities.PassportAccount.filter({
-            externalId: passportAccountExternalId
-        });
-
-        if (!accounts?.length) {
-            return Response.json({ error: 'Account not found' }, { status: 404 });
-        }
-
-        const account = accounts[0];
 
         // Passport API request
         const passportApiUrl = Deno.env.get("PASSPORT_BASE_URL");
         const passportApiKey = Deno.env.get("PASSPORT_API_KEY");
+
+        // Validation: supported filter keys for ledger
+        const validLedgerFilterKeys = [
+            'lastUpdatedOn', 'type', 'account.id', 'account.externalId', 
+            'isRealTime', 'customView'
+        ];
+
+        for (const filter of filters) {
+            if (!validLedgerFilterKeys.includes(filter.key)) {
+                return Response.json({ 
+                    error: 'Invalid ledger filter key', 
+                    details: `Filter key '${filter.key}' is not supported for ledger list` 
+                }, { status: 400 });
+            }
+        }
+
+        // Build filter array
+        const criteriaFilters = [...filters];
+
+        // Add isRealTime filter (default to true for real-time pulls)
+        criteriaFilters.push({
+            operator: 'eq',
+            key: 'isRealTime',
+            values: [isRealTime.toString()]
+        });
+
+        // Add customView filter if specified
+        if (customView) {
+            criteriaFilters.push({
+                operator: 'eq',
+                key: 'customView',
+                values: ['true']
+            });
+        }
 
         const passportPayload = {
             pageNumber,
             pageSize,
             sortOptions: {
                 sortBy: 'lastUpdatedOn',
-                sortOrder: 'DESC'
+                sortOrder: sortOrder.toUpperCase()
             },
             criteria: {
-                filters: [
-                    {
-                        operator: 'eq',
-                        key: 'account.id',
-                        values: [account.passportId]
-                    },
-                    {
-                        operator: 'eq',
-                        key: 'isRealTime',
-                        values: ['true']
-                    }
-                ]
+                filters: criteriaFilters
             }
         };
-
-        // Add date filters if provided
-        if (startDate) {
-            passportPayload.criteria.filters.push({
-                operator: 'gte',
-                key: 'lastUpdatedOn',
-                values: [startDate]
-            });
-        }
-
-        if (endDate) {
-            passportPayload.criteria.filters.push({
-                operator: 'lte',
-                key: 'lastUpdatedOn',
-                values: [endDate]
-            });
-        }
 
         const passportResponse = await fetch(
             `${passportApiUrl}/v1/ledger/list`,
@@ -95,12 +91,39 @@ Deno.serve(async (req) => {
 
         const ledgerData = await passportResponse.json();
 
+        // Persist key ledger fields per spec
+        const persistedEntries = (ledgerData.resources || []).map(entry => ({
+            id: entry.id,
+            scheduleId: entry.schedule?.id,
+            scheduleUrl: entry.schedule?.url,
+            type: entry.type,
+            method: entry.method,
+            amount: entry.amount,
+            ledgerDate: entry.ledgerDate,
+            narration: entry.narration,
+            groupId: entry.groupId,
+            scheduleClass: entry.scheduleClass,
+            currentBalance: entry.currentBalance,
+            holdBalance: entry.holdBalance,
+            actualBalance: entry.actualBalance,
+            createdOn: entry.createdOn,
+            createdBy: entry.createdBy,
+            lastUpdatedOn: entry.lastUpdatedOn,
+            lastUpdatedBy: entry.lastUpdatedBy
+        }));
+
         return Response.json({
             success: true,
-            ledgerEntries: ledgerData.resources || [],
+            ledgerEntries: persistedEntries,
             totalCount: ledgerData.totalCount,
             returnedCount: ledgerData.returnedCount,
-            hasMore: ledgerData.hasMore
+            pageNumber: ledgerData.pageNumber,
+            offset: ledgerData.offset,
+            hasMore: ledgerData.hasMore,
+            metadata: {
+                isRealTime,
+                customView
+            }
         });
 
     } catch (error) {

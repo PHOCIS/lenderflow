@@ -16,6 +16,31 @@ Deno.serve(async (req) => {
             comment
         } = payload;
 
+        // Validation: reason is mandatory
+        if (!reason) {
+            return Response.json({ 
+                error: 'Validation failed', 
+                details: 'reason is mandatory' 
+            }, { status: 400 });
+        }
+
+        // Validation: supported reasons
+        const validReasons = ['INCORRECTLY_CREATED', 'ON_CUSTOMER_REQUEST', 'INSUFFICIENT_FUNDS', 'OTHERS'];
+        if (!validReasons.includes(reason)) {
+            return Response.json({ 
+                error: 'Validation failed', 
+                details: `reason must be one of: ${validReasons.join(', ')}` 
+            }, { status: 400 });
+        }
+
+        // Validation: comment required if reason = OTHERS
+        if (reason === 'OTHERS' && !comment) {
+            return Response.json({ 
+                error: 'Validation failed', 
+                details: 'comment is required when reason is OTHERS' 
+            }, { status: 400 });
+        }
+
         // Get transaction
         const transactions = await base44.asServiceRole.entities.Transaction.filter({
             id: transactionId
@@ -27,14 +52,35 @@ Deno.serve(async (req) => {
 
         const transaction = transactions[0];
 
+        // Validation: only allow cancel from cancelable statuses
+        const cancelableStatuses = ['SCHEDULED', 'PENDING'];
+        if (!cancelableStatuses.includes(transaction.status)) {
+            return Response.json({ 
+                error: 'Cannot cancel transaction', 
+                details: `Transaction status ${transaction.status} is not cancelable. Only SCHEDULED or PENDING transactions can be cancelled.` 
+            }, { status: 400 });
+        }
+
+        // Update transaction to CANCEL_REQUESTED immediately
+        await base44.asServiceRole.entities.Transaction.update(transactionId, {
+            status: 'INITIATED',
+            statusReason: `Cancel requested: ${reason}`,
+            metadata: {
+                ...transaction.metadata,
+                cancelRequest: {
+                    reason,
+                    comment,
+                    requestedBy: user.email,
+                    requestedAt: new Date().toISOString()
+                }
+            }
+        });
+
         // Passport API request
         const passportApiUrl = Deno.env.get("PASSPORT_BASE_URL");
         const passportApiKey = Deno.env.get("PASSPORT_API_KEY");
 
-        const passportPayload = {
-            reason: reason || 'ON_CUSTOMER_REQUEST'
-        };
-
+        const passportPayload = { reason };
         if (comment) {
             passportPayload.comment = comment;
         }
@@ -52,18 +98,30 @@ Deno.serve(async (req) => {
         );
 
         if (!passportResponse.ok) {
-            const errorData = await passportResponse.json();
+            const errorData = await passportResponse.text();
+            
+            // Revert transaction status
+            await base44.asServiceRole.entities.Transaction.update(transactionId, {
+                status: transaction.status,
+                statusReason: transaction.statusReason,
+                metadata: {
+                    ...transaction.metadata,
+                    cancelRequest: {
+                        ...transaction.metadata?.cancelRequest,
+                        failed: true,
+                        error: errorData
+                    }
+                }
+            });
+            
             return Response.json({ 
                 error: 'Passport API error', 
                 details: errorData 
             }, { status: passportResponse.status });
         }
 
-        // Update transaction status
-        await base44.asServiceRole.entities.Transaction.update(transactionId, {
-            status: 'FAILED',
-            statusReason: `Cancelled: ${reason}`
-        });
+        // Success: 204 No Content from Passport
+        // Final status update will come from webhook
 
         // Create audit log
         await base44.asServiceRole.entities.AuditLog.create({
