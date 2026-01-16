@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
         } = webhookPayload;
 
         // Process different event types
-        if (eventType === 'transaction.completed' || eventType === 'transaction.settled') {
+        if (eventType === 'transaction.completed' || eventType === 'transaction.settled' || eventType === 'transaction.processing') {
             const passportTransactionId = data.id?.toString();
             
             // Find transaction
@@ -105,6 +105,137 @@ Deno.serve(async (req) => {
                     await base44.asServiceRole.entities.DrawRequest.update(transaction.drawRequestId, {
                         status: eventType === 'transaction.failed' ? 'FAILED' : 'RETURNED',
                         reconciliationStatus: 'MATCHED'
+                    });
+                }
+
+                // Audit log for returns
+                await base44.asServiceRole.entities.AuditLog.create({
+                    eventType: 'TRANSACTION_RECONCILED',
+                    entityType: 'Transaction',
+                    entityId: transaction.id,
+                    action: eventType === 'transaction.failed' ? 'TRANSACTION_FAILED' : 'TRANSACTION_RETURNED',
+                    afterState: data,
+                    metadata: {
+                        webhookId,
+                        returnReason: data.returnReason,
+                        statusReason: data.statusReason
+                    }
+                });
+            }
+        }
+
+        // Handle return events
+        if (eventType === 'return.created') {
+            const returnData = data;
+            const passportTransactionId = returnData.returnAgainst?.id?.toString();
+            
+            if (passportTransactionId) {
+                const transactions = await base44.asServiceRole.entities.Transaction.filter({
+                    passportTransactionId
+                });
+
+                if (transactions?.length) {
+                    await base44.asServiceRole.entities.Transaction.update(transactions[0].id, {
+                        status: 'RETURNED',
+                        statusReason: `Return: ${returnData.returnDetail?.reason}`,
+                        returnReason: returnData.returnDetail?.reason,
+                        metadata: {
+                            ...transactions[0].metadata,
+                            return: {
+                                code: returnData.returnDetail?.code,
+                                reason: returnData.returnDetail?.reason,
+                                amount: returnData.amount
+                            }
+                        }
+                    });
+                }
+            }
+        }
+
+        // Handle chargeback events
+        if (eventType === 'chargeback.created') {
+            const chargebackData = data;
+            const passportTransactionId = chargebackData.chargebackAgainst?.id?.toString();
+            
+            if (passportTransactionId) {
+                const transactions = await base44.asServiceRole.entities.Transaction.filter({
+                    passportTransactionId
+                });
+
+                if (transactions?.length) {
+                    await base44.asServiceRole.entities.Transaction.update(transactions[0].id, {
+                        statusReason: `Chargeback: ${chargebackData.reason}`,
+                        metadata: {
+                            ...transactions[0].metadata,
+                            chargeback: {
+                                type: chargebackData.type,
+                                amount: chargebackData.amount,
+                                reason: chargebackData.reason,
+                                referenceNumber: chargebackData.referenceNumber
+                            }
+                        }
+                    });
+
+                    // Audit log
+                    await base44.asServiceRole.entities.AuditLog.create({
+                        eventType: 'TRANSACTION_RECONCILED',
+                        entityType: 'Transaction',
+                        entityId: transactions[0].id,
+                        action: 'CHARGEBACK_RECEIVED',
+                        afterState: chargebackData,
+                        metadata: {
+                            chargebackAmount: chargebackData.amount,
+                            chargebackReason: chargebackData.reason
+                        }
+                    });
+                }
+            }
+        }
+
+        // Handle ledger events
+        if (eventType === 'ledger.created') {
+            const ledgerData = data;
+            const passportAccountId = ledgerData.account?.id?.toString();
+            const passportTransactionId = ledgerData.schedule?.id?.toString();
+            
+            if (passportAccountId) {
+                const accounts = await base44.asServiceRole.entities.PassportAccount.filter({
+                    passportId: passportAccountId
+                });
+
+                if (accounts?.length) {
+                    // Update account balance
+                    await base44.asServiceRole.entities.PassportAccount.update(accounts[0].id, {
+                        balance: parseFloat(ledgerData.currentBalance || 0),
+                        availableBalance: parseFloat(ledgerData.currentBalance || 0),
+                        lastBalanceSync: new Date().toISOString()
+                    });
+
+                    // Create ledger entry
+                    let transactionId = null;
+                    if (passportTransactionId) {
+                        const transactions = await base44.asServiceRole.entities.Transaction.filter({
+                            passportTransactionId
+                        });
+                        if (transactions?.length) {
+                            transactionId = transactions[0].id;
+                        }
+                    }
+
+                    await base44.asServiceRole.entities.LedgerEntry.create({
+                        transactionId,
+                        passportAccountId: accounts[0].externalId,
+                        entryType: ledgerData.type,
+                        amount: parseFloat(ledgerData.amount),
+                        balanceAfter: parseFloat(ledgerData.currentBalance || 0),
+                        description: ledgerData.narration || ledgerData.memo,
+                        entryDate: ledgerData.ledgerDate,
+                        source: 'PASSPORT_WEBHOOK',
+                        metadata: {
+                            passportLedgerId: ledgerData.id,
+                            method: ledgerData.method,
+                            groupId: ledgerData.groupId
+                        }
                     });
                 }
             }
