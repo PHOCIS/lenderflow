@@ -21,6 +21,20 @@ Deno.serve(async (req) => {
 
         const idempotencyKey = externalId || `ach-send-${Date.now()}-${Math.random()}`;
 
+        // Check for duplicate idempotency key
+        const existingTransactions = await base44.asServiceRole.entities.Transaction.filter({
+            idempotencyKey
+        });
+
+        if (existingTransactions?.length > 0) {
+            return Response.json({
+                success: true,
+                duplicate: true,
+                transaction: existingTransactions[0],
+                message: 'Transaction already exists with this idempotency key'
+            });
+        }
+
         // Get account and external bank
         const accounts = await base44.asServiceRole.entities.PassportAccount.filter({
             externalId: passportAccountExternalId

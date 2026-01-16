@@ -4,18 +4,49 @@ Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
         
-        // Webhook validation (if Passport provides signature validation)
-        const webhookSecret = Deno.env.get("PASSPORT_WEBHOOK_SECRET");
-        const signature = req.headers.get("x-passport-signature");
+        // Webhook validation (SNS subscription confirmation)
+        const messageType = req.headers.get('x-amz-sns-message-type');
         
-        // TODO: Implement signature validation when Passport provides method
+        if (messageType === 'SubscriptionConfirmation') {
+            const body = await req.json();
+            const subscribeURL = body.SubscribeURL;
+            
+            // Confirm subscription
+            if (subscribeURL) {
+                await fetch(subscribeURL);
+            }
+            
+            return Response.json({ success: true, message: 'Subscription confirmed' });
+        }
         
         const webhookPayload = await req.json();
+        const eventData = webhookPayload.Message ? JSON.parse(webhookPayload.Message) : webhookPayload;
         const {
+            id: eventId,
             eventType,
-            data,
-            id: webhookId
-        } = webhookPayload;
+            payload
+        } = eventData;
+
+        const data = payload?.[0];
+        const deliveryId = webhookPayload.MessageId || eventId;
+
+        // Check for duplicate webhook delivery
+        const existingEvents = await base44.asServiceRole.entities.WebhookEvent.filter({
+            deliveryId
+        });
+
+        if (existingEvents?.length > 0) {
+            return Response.json({ success: true, duplicate: true });
+        }
+
+        // Store immutable webhook event
+        const webhookEvent = await base44.asServiceRole.entities.WebhookEvent.create({
+            eventId,
+            eventType,
+            deliveryId,
+            rawPayload: eventData,
+            processed: false
+        });
 
         // Process different event types
         if (eventType === 'transaction.completed' || eventType === 'transaction.settled' || eventType === 'transaction.processing') {
@@ -258,13 +289,43 @@ Deno.serve(async (req) => {
             }
         }
 
+        // Mark webhook as processed
+        await base44.asServiceRole.entities.WebhookEvent.update(webhookEvent.id, {
+            processed: true,
+            processedAt: new Date().toISOString(),
+            relatedEntityType: data?.resourceName || 'unknown',
+            relatedEntityId: data?.id?.toString()
+        });
+
         return Response.json({ 
             success: true, 
-            processed: eventType 
+            eventType,
+            webhookEventId: webhookEvent.id
         });
 
     } catch (error) {
         console.error('Webhook processing error:', error);
+        
+        // Try to log processing error if we have webhook event
+        try {
+            const webhookPayload = await req.clone().json();
+            const eventData = webhookPayload.Message ? JSON.parse(webhookPayload.Message) : webhookPayload;
+            
+            if (eventData.id) {
+                const events = await base44.asServiceRole.entities.WebhookEvent.filter({
+                    eventId: eventData.id
+                });
+                
+                if (events?.length) {
+                    await base44.asServiceRole.entities.WebhookEvent.update(events[0].id, {
+                        processingError: error.message
+                    });
+                }
+            }
+        } catch (logError) {
+            console.error('Failed to log webhook error:', logError);
+        }
+        
         return Response.json({ error: error.message }, { status: 500 });
     }
 });

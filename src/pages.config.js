@@ -1,17 +1,21 @@
-import Dashboard from './pages/Dashboard';
-import Projects from './pages/Projects';
-import DrawRequests from './pages/DrawRequests';
 import Accounts from './pages/Accounts';
+import Dashboard from './pages/Dashboard';
+import DrawRequests from './pages/DrawRequests';
+import Projects from './pages/Projects';
 import Transactions from './pages/Transactions';
+import Exceptions from './pages/Exceptions';
+import Documentation from './pages/Documentation';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
-    "Dashboard": Dashboard,
-    "Projects": Projects,
-    "DrawRequests": DrawRequests,
     "Accounts": Accounts,
+    "Dashboard": Dashboard,
+    "DrawRequests": DrawRequests,
+    "Projects": Projects,
     "Transactions": Transactions,
+    "Exceptions": Exceptions,
+    "Documentation": Documentation,
 }
 
 export const pagesConfig = {
