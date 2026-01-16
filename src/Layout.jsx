@@ -55,15 +55,19 @@ export default function Layout({ children, currentPageName }) {
         refetchInterval: 30000
     });
 
+    const isAdmin = user?.role === 'admin';
+    const hasRevenueAccess = user?.customRoles?.includes('Revenue Viewer') || isAdmin;
+
     const navigation = [
-        { name: 'Dashboard', icon: LayoutDashboard, page: 'Dashboard' },
-        { name: 'Accounts', icon: Wallet, page: 'Accounts' },
-        { name: 'Create Account', icon: Wallet, page: 'CreateAccount' },
-        { name: 'Messages', icon: MessageSquare, page: 'Messages', badge: unreadCount },
-        { name: 'Transactions', icon: ArrowLeftRight, page: 'Transactions' },
-        { name: 'Exceptions', icon: AlertCircle, page: 'Exceptions' },
-        { name: 'Revenue (Admin)', icon: DollarSign, page: 'AdminRevenue' }
-    ];
+        { name: 'Dashboard', icon: LayoutDashboard, page: 'Dashboard', visible: true },
+        { name: 'Accounts', icon: Wallet, page: 'Accounts', visible: true },
+        { name: 'Create Account', icon: Wallet, page: 'CreateAccount', visible: true },
+        { name: 'Messages', icon: MessageSquare, page: 'Messages', badge: unreadCount, visible: true },
+        { name: 'Transactions', icon: ArrowLeftRight, page: 'Transactions', visible: true },
+        { name: 'Exceptions', icon: AlertCircle, page: 'Exceptions', visible: true },
+        { name: 'Revenue', icon: DollarSign, page: 'AdminRevenue', visible: hasRevenueAccess },
+        { name: 'User Management', icon: LayoutDashboard, page: 'UserManagement', visible: isAdmin }
+    ].filter(item => item.visible);
 
     const handleLogout = () => {
         base44.auth.logout();

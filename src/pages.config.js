@@ -10,6 +10,7 @@ import Transactions from './pages/Transactions';
 import AdminRevenue from './pages/AdminRevenue';
 import Messages from './pages/Messages';
 import Onboarding from './pages/Onboarding';
+import UserManagement from './pages/UserManagement';
 import __Layout from './Layout.jsx';
 
 
@@ -26,6 +27,7 @@ export const PAGES = {
     "AdminRevenue": AdminRevenue,
     "Messages": Messages,
     "Onboarding": Onboarding,
+    "UserManagement": UserManagement,
 }
 
 export const pagesConfig = {
