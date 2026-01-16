@@ -1,14 +1,37 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { LayoutDashboard, Briefcase, FileText, Wallet, ArrowLeftRight, AlertCircle, DollarSign, LogOut } from 'lucide-react';
+import { LayoutDashboard, Briefcase, FileText, Wallet, ArrowLeftRight, AlertCircle, DollarSign, LogOut, MessageSquare, Bell } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
+import { Badge } from '@/components/ui/badge';
 
 export default function Layout({ children, currentPageName }) {
+    const [user, setUser] = useState(null);
+
+    useEffect(() => {
+        base44.auth.me().then(setUser).catch(() => {});
+    }, []);
+
+    const { data: unreadCount = 0 } = useQuery({
+        queryKey: ['unread-notifications', user?.email],
+        queryFn: async () => {
+            if (!user) return 0;
+            const notifications = await base44.entities.Notification.filter({ 
+                customerId: user.email,
+                readAt: null 
+            });
+            return notifications.length;
+        },
+        enabled: !!user,
+        refetchInterval: 30000
+    });
+
     const navigation = [
         { name: 'Dashboard', icon: LayoutDashboard, page: 'Dashboard' },
         { name: 'Accounts', icon: Wallet, page: 'Accounts' },
         { name: 'Create Account', icon: Wallet, page: 'CreateAccount' },
+        { name: 'Messages', icon: MessageSquare, page: 'Messages', badge: unreadCount },
         { name: 'Transactions', icon: ArrowLeftRight, page: 'Transactions' },
         { name: 'Exceptions', icon: AlertCircle, page: 'Exceptions' },
         { name: 'Revenue (Admin)', icon: DollarSign, page: 'AdminRevenue' }
@@ -22,9 +45,12 @@ export default function Layout({ children, currentPageName }) {
         <div className="flex h-screen" style={{ backgroundColor: '#021D12' }}>
             {/* Sidebar */}
             <div className="w-64 border-r flex flex-col" style={{ backgroundColor: '#021D12', borderColor: '#31C16B20' }}>
-                <div className="p-6 border-b" style={{ borderColor: '#31C16B20' }}>
-                    <h1 className="text-xl font-bold" style={{ color: '#31C16B' }}>PHOCIS Banking</h1>
-                    <p className="text-xs mt-1" style={{ color: '#9AA5A0' }}>Private Money Lending</p>
+                <div className="p-6 border-b flex items-center justify-center" style={{ borderColor: '#31C16B20' }}>
+                    <img 
+                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/696a938614cdc2b3a3c170fa/ee54325dd_6862d0ace719f93f92a4076e.png" 
+                        alt="PHOCIS" 
+                        className="h-16 w-auto"
+                    />
                 </div>
 
                 <nav className="flex-1 p-4 space-y-1">
@@ -36,7 +62,7 @@ export default function Layout({ children, currentPageName }) {
                             <Link
                                 key={item.name}
                                 to={createPageUrl(item.page)}
-                                className="flex items-center gap-3 px-4 py-3 rounded-lg transition-all font-medium"
+                                className="flex items-center gap-3 px-4 py-3 rounded-lg transition-all font-medium relative"
                                 style={{
                                     backgroundColor: isActive ? '#31C16B' : 'transparent',
                                     color: isActive ? '#021D12' : '#9AA5A0'
@@ -56,6 +82,21 @@ export default function Layout({ children, currentPageName }) {
                             >
                                 <Icon className="w-5 h-5" />
                                 <span>{item.name}</span>
+                                {item.badge > 0 && (
+                                    <Badge 
+                                        className="ml-auto"
+                                        style={{ 
+                                            backgroundColor: '#31C16B', 
+                                            color: '#021D12',
+                                            minWidth: '20px',
+                                            height: '20px',
+                                            padding: '0 6px',
+                                            fontSize: '11px'
+                                        }}
+                                    >
+                                        {item.badge}
+                                    </Badge>
+                                )}
                             </Link>
                         );
                     })}
