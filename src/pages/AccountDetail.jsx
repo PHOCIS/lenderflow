@@ -83,13 +83,16 @@ export default function AccountDetailPage() {
                         <div className="flex justify-between items-start">
                             <div>
                                 <CardTitle style={{ color: '#31C16B' }}>
-                                    {account.nickname || account.loanNumber || 'Account'}
+                                    {account.nickname || account.loanNumber || 'Clearing Account'}
                                 </CardTitle>
                                 {account.loanNumber && (
                                     <p className="text-sm mt-1" style={{ color: '#9AA5A0' }}>
                                         Loan: {account.loanNumber}
                                     </p>
                                 )}
+                                <p className="text-sm mt-1" style={{ color: '#9AA5A0' }}>
+                                    Your APY: {account.apyRate || 0}%
+                                </p>
                             </div>
                             <Badge style={{ backgroundColor: '#31C16B20', color: '#31C16B' }}>
                                 {account.status}
