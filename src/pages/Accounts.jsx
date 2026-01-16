@@ -52,7 +52,8 @@ export default function Accounts() {
                                                 </p>
                                             )}
                                             <p className="text-sm" style={{ color: '#9AA5A0' }}>
-                                                {account.accountNumber} • {account.clientApyRate || 0}% APY
+                                                {account.accountNumber}
+                                                {account.earnEnabled && ` • ${account.clientEarnRate || 0}% Earn Rate`}
                                                 {account.isMasterAccount && ' • Master'}
                                             </p>
                                         </div>

@@ -20,15 +20,15 @@ export default function AdminRevenue() {
 
     const totalNetRevenue = accounts.reduce((sum, acc) => {
         const avgBalance = acc.balance || 0;
-        const netApyRate = acc.netApyRate || 0;
-        const monthlyRevenue = (avgBalance * (netApyRate / 100)) / 12;
+        const netYieldRate = acc.netYieldRate || 0;
+        const monthlyRevenue = (avgBalance * (netYieldRate / 100)) / 12;
         return sum + monthlyRevenue;
     }, 0);
 
     const totalGrossRevenue = accounts.reduce((sum, acc) => {
         const avgBalance = acc.balance || 0;
-        const grossApyRate = acc.grossApyRate || 3.0;
-        const monthlyRevenue = (avgBalance * (grossApyRate / 100)) / 12;
+        const grossYieldRate = acc.phocisGrossYieldRate || 3.0;
+        const monthlyRevenue = (avgBalance * (grossYieldRate / 100)) / 12;
         return sum + monthlyRevenue;
     }, 0);
 
@@ -54,7 +54,7 @@ export default function AdminRevenue() {
                                 ${totalGrossRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </div>
                             <p className="text-xs mt-1" style={{ color: '#9AA5A0' }}>
-                                3.0% APY from Wells Fargo
+                                Program-level yield from bank
                             </p>
                         </CardContent>
                     </Card>
@@ -102,8 +102,8 @@ export default function AdminRevenue() {
                         <div className="space-y-4">
                             {accounts.map(account => {
                                 const balance = account.balance || 0;
-                                const grossMonthly = (balance * ((account.grossApyRate || 3.0) / 100)) / 12;
-                                const clientMonthly = (balance * ((account.clientApyRate || 0) / 100)) / 12;
+                                const grossMonthly = (balance * ((account.phocisGrossYieldRate || 3.0) / 100)) / 12;
+                                const clientMonthly = (balance * ((account.clientEarnRate || 0) / 100)) / 12;
                                 const netMonthly = grossMonthly - clientMonthly;
 
                                 return (
@@ -119,21 +119,21 @@ export default function AdminRevenue() {
                                                 </p>
                                             </div>
                                             <Badge style={{ backgroundColor: '#31C16B20', color: '#31C16B' }}>
-                                                {account.accountCategory}
+                                                {account.earnProgram || 'TRADITIONAL'}
                                             </Badge>
                                         </div>
                                         <div className="grid grid-cols-4 gap-4 text-sm">
                                             <div>
-                                                <p style={{ color: '#9AA5A0' }}>Gross APY</p>
-                                                <p style={{ color: '#ADE6C4' }}>{account.grossApyRate || 3.0}%</p>
+                                                <p style={{ color: '#9AA5A0' }}>Gross Yield</p>
+                                                <p style={{ color: '#ADE6C4' }}>{account.phocisGrossYieldRate || 3.0}%</p>
                                             </div>
                                             <div>
-                                                <p style={{ color: '#9AA5A0' }}>Client APY</p>
-                                                <p style={{ color: '#ADE6C4' }}>{account.clientApyRate || 0}%</p>
+                                                <p style={{ color: '#9AA5A0' }}>Client Earn</p>
+                                                <p style={{ color: '#ADE6C4' }}>{account.clientEarnRate || 0}%</p>
                                             </div>
                                             <div>
-                                                <p style={{ color: '#9AA5A0' }}>Net APY</p>
-                                                <p style={{ color: '#31C16B' }}>{account.netApyRate || 0}%</p>
+                                                <p style={{ color: '#9AA5A0' }}>Net Yield</p>
+                                                <p style={{ color: '#31C16B' }}>{account.netYieldRate || 0}%</p>
                                             </div>
                                             <div>
                                                 <p style={{ color: '#9AA5A0' }}>Est. Monthly Net</p>

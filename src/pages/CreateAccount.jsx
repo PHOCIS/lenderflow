@@ -64,17 +64,22 @@ export default function CreateAccountPage() {
                 accountType: 'MONEY_MARKET'
             });
 
-            // Set APY based on category
-            let clientApyRate = 0;
+            // Set earn rates based on program
+            let clientEarnRate = 0;
+            let earnEnabled = false;
             
-            if (category === 'INTEREST_EARNING_1PCT') {
-                clientApyRate = 1.00;
-            } else if (category === 'SIDECAR_3PCT') {
-                clientApyRate = 3.00;
+            if (earnProgram === 'STANDARD') {
+                clientEarnRate = 1.00;
+                earnEnabled = true;
+            } else if (earnProgram === 'SIDE_CAR') {
+                clientEarnRate = 3.00;
+                earnEnabled = true;
             }
 
-            const grossApyRate = 3.0;
-            const netApyRate = grossApyRate - clientApyRate;
+            const phocisGrossYieldRate = 3.0;
+            const netYieldRate = phocisGrossYieldRate - clientEarnRate;
+            const rateEffectiveFrom = new Date().toISOString().split('T')[0];
+            const rateVersion = 'v1.0';
 
             // Check if this is the first account (will be master)
             const existingAccounts = await base44.entities.PassportAccount.filter({
@@ -84,26 +89,31 @@ export default function CreateAccountPage() {
 
             // Update with all details
             await base44.entities.PassportAccount.update(result.data.account.id, {
+                displayName: 'Clearing Account',
                 loanNumber: accountData.loanNumber,
                 nickname: accountData.nickname,
-                accountCategory: category,
+                earnProgram,
+                earnEnabled,
+                clientEarnRate,
+                phocisGrossYieldRate,
+                netYieldRate,
+                rateEffectiveFrom,
+                rateVersion,
                 isMasterAccount,
-                grossApyRate,
-                clientApyRate,
-                netApyRate,
                 finalClosingStatementUrl: accountData.finalClosingStatement,
                 finalHudUrl: accountData.finalHud,
-                jvAgreementUrl: accountData.jvAgreement
+                jvAgreementUrl: accountData.jvAgreement,
+                complianceGatingPassed: false
             });
 
             setAccount({ 
                 ...result.data.account, 
                 loanNumber: accountData.loanNumber, 
                 nickname: accountData.nickname,
-                accountCategory: category,
+                earnProgram,
+                earnEnabled,
                 isMasterAccount,
-                clientApyRate,
-                netApyRate
+                clientEarnRate
             });
             setNeedsDisclosures(true);
         } catch (error) {
@@ -139,8 +149,9 @@ export default function CreateAccountPage() {
                                     <p><strong style={{ color: '#31C16B' }}>Account Created:</strong></p>
                                     <p>Nickname: {account.nickname || 'None'}</p>
                                     <p>Loan Number: {account.loanNumber || 'None'}</p>
-                                    <p>Account Type: {account.isMasterAccount ? 'Master Clearing Account' : 'Sub-Account'}</p>
-                                    <p>Your APY Rate: {account.clientApyRate}%</p>
+                                    <p>Account Type: {account.isMasterAccount ? 'Master Clearing Account' : 'Clearing Account'}</p>
+                                    <p>Earn Enabled: {account.earnEnabled ? 'Yes' : 'No'}</p>
+                                    {account.earnEnabled && <p>Your Earn Rate: {account.clientEarnRate}%</p>}
                                 </div>
                             </div>
 
@@ -193,14 +204,14 @@ export default function CreateAccountPage() {
                             </CardHeader>
                             <CardContent className="space-y-3">
                                 <div className="p-3 rounded" style={{ backgroundColor: '#31C16B20' }}>
-                                    <p className="text-2xl font-bold" style={{ color: '#31C16B' }}>0% APY</p>
-                                    <p className="text-sm mt-1" style={{ color: '#ADE6C4' }}>You Earn 0%</p>
+                                    <p className="text-2xl font-bold" style={{ color: '#31C16B' }}>Earn Disabled</p>
+                                    <p className="text-sm mt-1" style={{ color: '#ADE6C4' }}>Traditional Clearing Account</p>
                                 </div>
                                 <ul className="space-y-2 text-sm" style={{ color: '#9AA5A0' }}>
                                     <li>✓ Standard clearing account</li>
                                     <li>✓ FDIC insured</li>
                                     <li>✓ Requires Final HUD</li>
-                                    <li>✓ No revenue share</li>
+                                    <li>✓ No interest credit</li>
                                 </ul>
                                 <Button className="w-full" style={{ backgroundColor: '#31C16B', color: '#021D12' }}>
                                     Select Traditional
@@ -219,16 +230,16 @@ export default function CreateAccountPage() {
                             <CardContent className="space-y-3">
                                 <div className="space-y-2">
                                     <div className="p-3 rounded" style={{ backgroundColor: '#31C16B20' }}>
-                                        <p className="text-2xl font-bold" style={{ color: '#31C16B' }}>3% APY</p>
-                                        <p className="text-sm mt-1" style={{ color: '#ADE6C4' }}>You Earn 3%</p>
+                                        <p className="text-2xl font-bold" style={{ color: '#31C16B' }}>3% Earn Rate</p>
+                                        <p className="text-sm mt-1" style={{ color: '#ADE6C4' }}>Side-Car Program</p>
                                     </div>
                                     <div className="p-3 rounded" style={{ backgroundColor: '#31C16B20' }}>
-                                        <p className="text-2xl font-bold" style={{ color: '#31C16B' }}>1% APY</p>
-                                        <p className="text-sm mt-1" style={{ color: '#ADE6C4' }}>You Earn 1%</p>
+                                        <p className="text-2xl font-bold" style={{ color: '#31C16B' }}>1% Earn Rate</p>
+                                        <p className="text-sm mt-1" style={{ color: '#ADE6C4' }}>Standard Program (HUD + JV)</p>
                                     </div>
                                 </div>
                                 <ul className="space-y-2 text-sm" style={{ color: '#9AA5A0' }}>
-                                    <li>✓ Revenue share from PHOCIS earnings</li>
+                                    <li>✓ Interest credit from PHOCIS yield share</li>
                                     <li>✓ FDIC insured clearing account</li>
                                     <li>✓ Additional documentation required</li>
                                 </ul>
@@ -289,17 +300,17 @@ export default function CreateAccountPage() {
 
                             {selectedPath === 'interest' && (
                                 <div>
-                                    <Label style={{ color: '#ADE6C4' }}>Revenue Share Option *</Label>
+                                    <Label style={{ color: '#ADE6C4' }}>Interest Earning Program *</Label>
                                     <Select
-                                        value={accountData.accountCategory}
-                                        onValueChange={(value) => setAccountData({...accountData, accountCategory: value})}
+                                        value={accountData.earnProgram}
+                                        onValueChange={(value) => setAccountData({...accountData, earnProgram: value})}
                                     >
                                         <SelectTrigger style={{ backgroundColor: '#021D12', borderColor: '#31C16B40', color: '#ADE6C4' }}>
-                                            <SelectValue placeholder="Select your APY rate" />
+                                            <SelectValue placeholder="Select earn program" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="SIDECAR_3PCT">3% APY (Side-Car)</SelectItem>
-                                            <SelectItem value="INTEREST_EARNING_1PCT">1% APY (Standard)</SelectItem>
+                                            <SelectItem value="SIDE_CAR">Side-Car (3% Earn Rate)</SelectItem>
+                                            <SelectItem value="STANDARD">Standard (1% Earn Rate - HUD + JV Required)</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>

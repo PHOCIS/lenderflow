@@ -91,7 +91,9 @@ export default function AccountDetailPage() {
                                     </p>
                                 )}
                                 <p className="text-sm mt-1" style={{ color: '#9AA5A0' }}>
-                                    Your APY: {account.clientApyRate || 0}%
+                                    {account.earnEnabled 
+                                        ? `Earn Rate: ${account.clientEarnRate || 0}%` 
+                                        : 'Earn Disabled'}
                                     {account.isMasterAccount && ' • Master Account'}
                                 </p>
                             </div>
