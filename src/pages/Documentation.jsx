@@ -311,6 +311,54 @@ export default function DocumentationPage() {
                     </CardContent>
                 </Card>
 
+                {/* Final Rules */}
+                <Card className="mb-8" style={{ backgroundColor: '#021D1240', borderColor: '#31C16B40' }}>
+                    <CardHeader>
+                        <CardTitle style={{ color: '#31C16B' }}>PAID Status Rules (No Exceptions)</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="p-4 rounded-lg" style={{ backgroundColor: '#31C16B20' }}>
+                            <p className="font-semibold mb-3" style={{ color: '#31C16B' }}>DrawRequest.status = PAID only when ALL are true:</p>
+                            <ol className="space-y-2" style={{ color: '#ADE6C4' }}>
+                                <li className="flex items-start gap-2">
+                                    <CheckCircle2 className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#31C16B' }} />
+                                    <span>Webhook confirms: transaction.completed OR transaction.settled (never on transaction.scheduled or button click)</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <CheckCircle2 className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#31C16B' }} />
+                                    <span>Reconciliation passes: Transaction.amount == DrawRequest.approvedAmount (within $0.01)</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <CheckCircle2 className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#31C16B' }} />
+                                    <span>Ledger entry exists for transaction (proof of fund movement)</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <CheckCircle2 className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#31C16B' }} />
+                                    <span>Transaction.status in [COMPLETED, SETTLED] (final states only)</span>
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div className="p-4 rounded-lg mt-4" style={{ backgroundColor: '#9AA5A020' }}>
+                            <p className="font-semibold mb-2" style={{ color: '#31C16B' }}>Truth Flow (Enforced):</p>
+                            <div className="flex items-center gap-2 text-sm" style={{ color: '#ADE6C4' }}>
+                                <span>Passport API</span>
+                                <ArrowRight className="w-4 h-4" />
+                                <span>Webhook</span>
+                                <ArrowRight className="w-4 h-4" />
+                                <span>LedgerEntry</span>
+                                <ArrowRight className="w-4 h-4" />
+                                <span>Reconciliation</span>
+                                <ArrowRight className="w-4 h-4" />
+                                <span>UI Status (PAID)</span>
+                            </div>
+                            <p className="mt-2 text-sm" style={{ color: '#9AA5A0' }}>
+                                Never: UI Button → Status. The ledger is truth, not the button.
+                            </p>
+                        </div>
+                    </CardContent>
+                </Card>
+
                 {/* Reconciliation Engine */}
                 <Card style={{ backgroundColor: '#021D1240', borderColor: '#31C16B40' }}>
                     <CardHeader>

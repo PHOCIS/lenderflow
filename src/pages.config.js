@@ -5,6 +5,7 @@ import Projects from './pages/Projects';
 import Transactions from './pages/Transactions';
 import Exceptions from './pages/Exceptions';
 import Documentation from './pages/Documentation';
+import Testing from './pages/Testing';
 import __Layout from './Layout.jsx';
 
 
@@ -16,6 +17,7 @@ export const PAGES = {
     "Transactions": Transactions,
     "Exceptions": Exceptions,
     "Documentation": Documentation,
+    "Testing": Testing,
 }
 
 export const pagesConfig = {

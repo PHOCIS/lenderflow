@@ -12,7 +12,8 @@ export default function Layout({ children, currentPageName }) {
         { name: 'Accounts', icon: Wallet, page: 'Accounts' },
         { name: 'Transactions', icon: ArrowLeftRight, page: 'Transactions' },
         { name: 'Exceptions', icon: AlertCircle, page: 'Exceptions' },
-        { name: 'Docs', icon: FileText, page: 'Documentation' }
+        { name: 'Docs', icon: FileText, page: 'Documentation' },
+        { name: 'Testing', icon: FileText, page: 'Testing' }
     ];
 
     const handleLogout = () => {
