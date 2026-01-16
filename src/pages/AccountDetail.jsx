@@ -25,22 +25,11 @@ export default function AccountDetailPage() {
         enabled: !!accountId
     });
 
-    const { data: project } = useQuery({
-        queryKey: ['project', account?.externalId],
-        queryFn: async () => {
-            const projects = await base44.entities.Project.filter({ 
-                passportAccountId: account.externalId 
-            });
-            return projects?.[0];
-        },
-        enabled: !!account
-    });
-
     const { data: drawRequests, isLoading: drawsLoading } = useQuery({
-        queryKey: ['drawRequests', project?.id],
-        queryFn: () => base44.entities.DrawRequest.filter({ projectId: project.id }, '-created_date'),
+        queryKey: ['drawRequests', account?.id],
+        queryFn: () => base44.entities.DrawRequest.filter({ passportAccountId: account.id }, '-created_date'),
         initialData: [],
-        enabled: !!project
+        enabled: !!account
     });
 
     const createDrawMutation = useMutation({
@@ -142,39 +131,31 @@ export default function AccountDetailPage() {
                     </Button>
                 </div>
 
-                {showDrawForm && project && (
+                {showDrawForm && account && (
                     <div className="mb-6">
                         <DrawRequestForm
-                            projects={[project]}
+                            account={account}
                             onSubmit={createDrawMutation.mutate}
                             onCancel={() => setShowDrawForm(false)}
                         />
                     </div>
                 )}
 
-                {!project && (
-                    <div className="text-center py-12" style={{ color: '#9AA5A0' }}>
-                        No project linked to this account. Create a project first.
-                    </div>
-                )}
-
-                {project && (
-                    <div className="space-y-4">
-                        {drawRequests.map(draw => (
-                            <DrawRequestCard
-                                key={draw.id}
-                                drawRequest={draw}
-                                onUpdateStatus={updateDrawStatusMutation.mutate}
-                                onExecutePayment={executePaymentMutation.mutate}
-                            />
-                        ))}
-                        {drawRequests.length === 0 && (
-                            <div className="text-center py-12" style={{ color: '#9AA5A0' }}>
-                                No draw requests for this account
-                            </div>
-                        )}
-                    </div>
-                )}
+                <div className="space-y-4">
+                    {drawRequests.map(draw => (
+                        <DrawRequestCard
+                            key={draw.id}
+                            drawRequest={draw}
+                            onUpdateStatus={updateDrawStatusMutation.mutate}
+                            onExecutePayment={executePaymentMutation.mutate}
+                        />
+                    ))}
+                    {drawRequests.length === 0 && (
+                        <div className="text-center py-12" style={{ color: '#9AA5A0' }}>
+                            No draw requests for this account
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     );

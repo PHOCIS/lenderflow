@@ -19,9 +19,9 @@ export default function DrawRequests() {
         initialData: []
     });
 
-    const { data: projects } = useQuery({
-        queryKey: ['projects'],
-        queryFn: () => base44.entities.Project.list(),
+    const { data: accounts } = useQuery({
+        queryKey: ['accounts'],
+        queryFn: () => base44.entities.PassportAccount.list(),
         initialData: []
     });
 

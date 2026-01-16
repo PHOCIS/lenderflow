@@ -5,18 +5,35 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Upload } from 'lucide-react';
 
 export default function CreateAccountPage() {
     const [loading, setLoading] = useState(false);
     const [account, setAccount] = useState(null);
+    const [uploadingDocs, setUploadingDocs] = useState(false);
 
     const [accountData, setAccountData] = useState({
         externalId: `acct-${Date.now()}`,
         accountType: 'CHECKING',
+        accountCategory: 'TRADITIONAL_ESCROW',
         loanNumber: '',
-        nickname: ''
+        nickname: '',
+        finalClosingStatement: null,
+        finalHud: null,
+        jvAgreement: null
     });
+
+    const handleFileUpload = async (file, fieldName) => {
+        setUploadingDocs(true);
+        try {
+            const { file_url } = await base44.integrations.Core.UploadFile({ file });
+            setAccountData(prev => ({ ...prev, [fieldName]: file_url }));
+        } catch (error) {
+            alert('Error uploading file: ' + error.message);
+        } finally {
+            setUploadingDocs(false);
+        }
+    };
 
     const handleCreateAccount = async (e) => {
         e.preventDefault();
@@ -24,7 +41,6 @@ export default function CreateAccountPage() {
         try {
             const user = await base44.auth.me();
             
-            // Get customer for current user
             const customers = await base44.entities.PassportCustomer.filter({
                 created_by: user.email
             }, '-created_date', 1);
@@ -34,19 +50,44 @@ export default function CreateAccountPage() {
                 return;
             }
 
+            // Create account via Passport
             const result = await base44.functions.invoke('createPassportAccount', {
                 externalId: accountData.externalId,
                 customerExternalId: customers[0].externalId,
                 accountType: accountData.accountType
             });
 
-            // Update with loan number and nickname
+            // Set APY based on category
+            let apyRate = 0;
+            let apyEligible = false;
+            
+            if (accountData.accountCategory === 'INTEREST_EARNING_1PCT') {
+                apyRate = 1.00;
+                apyEligible = true;
+            } else if (accountData.accountCategory === 'SIDECAR_3PCT') {
+                apyRate = 3.00;
+                apyEligible = true;
+            }
+
+            // Update with all details
             await base44.entities.PassportAccount.update(result.data.account.id, {
                 loanNumber: accountData.loanNumber,
-                nickname: accountData.nickname
+                nickname: accountData.nickname,
+                accountCategory: accountData.accountCategory,
+                apyRate,
+                apyEligible,
+                finalClosingStatementUrl: accountData.finalClosingStatement,
+                finalHudUrl: accountData.finalHud,
+                jvAgreementUrl: accountData.jvAgreement
             });
 
-            setAccount({ ...result.data.account, loanNumber: accountData.loanNumber, nickname: accountData.nickname });
+            setAccount({ 
+                ...result.data.account, 
+                loanNumber: accountData.loanNumber, 
+                nickname: accountData.nickname,
+                accountCategory: accountData.accountCategory,
+                apyRate
+            });
         } catch (error) {
             alert('Error creating account: ' + error.message);
         } finally {
@@ -71,9 +112,10 @@ export default function CreateAccountPage() {
                                     <div className="space-y-2 text-sm" style={{ color: '#ADE6C4' }}>
                                         <p><strong>Nickname:</strong> {account.nickname || 'None'}</p>
                                         <p><strong>Loan Number:</strong> {account.loanNumber || 'None'}</p>
+                                        <p><strong>Category:</strong> {account.accountCategory}</p>
+                                        <p><strong>APY Rate:</strong> {account.apyRate}%</p>
                                         <p><strong>Account Type:</strong> {account.accountType}</p>
                                         <p><strong>Account Number:</strong> {account.accountNumber}</p>
-                                        <p><strong>Routing Number:</strong> {account.routingNumber}</p>
                                         <p><strong>Status:</strong> {account.status}</p>
                                     </div>
                                 </div>
@@ -92,6 +134,8 @@ export default function CreateAccountPage() {
             </div>
         );
     }
+
+    const requiresHudAndJv = accountData.accountCategory === 'INTEREST_EARNING_1PCT';
 
     return (
         <div className="min-h-screen p-6" style={{ backgroundColor: '#021D12' }}>
@@ -127,6 +171,23 @@ export default function CreateAccountPage() {
                             </div>
 
                             <div>
+                                <Label style={{ color: '#ADE6C4' }}>Account Category *</Label>
+                                <Select
+                                    value={accountData.accountCategory}
+                                    onValueChange={(value) => setAccountData({...accountData, accountCategory: value})}
+                                >
+                                    <SelectTrigger style={{ backgroundColor: '#021D12', borderColor: '#31C16B40', color: '#ADE6C4' }}>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="TRADITIONAL_ESCROW">Traditional Escrow (0% APY)</SelectItem>
+                                        <SelectItem value="SIDECAR_3PCT">Side-Car Account (3% APY)</SelectItem>
+                                        <SelectItem value="INTEREST_EARNING_1PCT">Interest-Earning (1% APY - Requires HUD/JV)</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <div>
                                 <Label style={{ color: '#ADE6C4' }}>Account Type *</Label>
                                 <Select
                                     value={accountData.accountType}
@@ -143,15 +204,82 @@ export default function CreateAccountPage() {
                                 </Select>
                             </div>
 
+                            <div>
+                                <Label style={{ color: '#ADE6C4' }}>Final Closing Statement *</Label>
+                                <div className="mt-2">
+                                    <label className="cursor-pointer">
+                                        <div className="border-2 border-dashed rounded-lg p-4 text-center" 
+                                             style={{ borderColor: '#31C16B40' }}>
+                                            <Upload className="w-8 h-8 mx-auto mb-2" style={{ color: '#31C16B' }} />
+                                            <p className="text-sm" style={{ color: '#ADE6C4' }}>
+                                                {accountData.finalClosingStatement ? 'File uploaded ✓' : 'Click to upload'}
+                                            </p>
+                                        </div>
+                                        <input
+                                            type="file"
+                                            className="hidden"
+                                            onChange={(e) => handleFileUpload(e.target.files[0], 'finalClosingStatement')}
+                                            accept=".pdf,.jpg,.jpeg,.png"
+                                        />
+                                    </label>
+                                </div>
+                            </div>
+
+                            {requiresHudAndJv && (
+                                <>
+                                    <div>
+                                        <Label style={{ color: '#ADE6C4' }}>Final HUD *</Label>
+                                        <div className="mt-2">
+                                            <label className="cursor-pointer">
+                                                <div className="border-2 border-dashed rounded-lg p-4 text-center" 
+                                                     style={{ borderColor: '#31C16B40' }}>
+                                                    <Upload className="w-8 h-8 mx-auto mb-2" style={{ color: '#31C16B' }} />
+                                                    <p className="text-sm" style={{ color: '#ADE6C4' }}>
+                                                        {accountData.finalHud ? 'File uploaded ✓' : 'Click to upload'}
+                                                    </p>
+                                                </div>
+                                                <input
+                                                    type="file"
+                                                    className="hidden"
+                                                    onChange={(e) => handleFileUpload(e.target.files[0], 'finalHud')}
+                                                    accept=".pdf,.jpg,.jpeg,.png"
+                                                />
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <Label style={{ color: '#ADE6C4' }}>JV Agreement *</Label>
+                                        <div className="mt-2">
+                                            <label className="cursor-pointer">
+                                                <div className="border-2 border-dashed rounded-lg p-4 text-center" 
+                                                     style={{ borderColor: '#31C16B40' }}>
+                                                    <Upload className="w-8 h-8 mx-auto mb-2" style={{ color: '#31C16B' }} />
+                                                    <p className="text-sm" style={{ color: '#ADE6C4' }}>
+                                                        {accountData.jvAgreement ? 'File uploaded ✓' : 'Click to upload'}
+                                                    </p>
+                                                </div>
+                                                <input
+                                                    type="file"
+                                                    className="hidden"
+                                                    onChange={(e) => handleFileUpload(e.target.files[0], 'jvAgreement')}
+                                                    accept=".pdf,.jpg,.jpeg,.png"
+                                                />
+                                            </label>
+                                        </div>
+                                    </div>
+                                </>
+                            )}
+
                             <div className="p-3 rounded" style={{ backgroundColor: '#9AA5A020' }}>
                                 <p className="text-sm" style={{ color: '#9AA5A0' }}>
-                                    This creates a sub-account under your existing customer profile. Funds are never comingled between accounts.
+                                    This creates a sub-account under your existing customer profile. Funds are never commingled between accounts.
                                 </p>
                             </div>
 
                             <Button
                                 type="submit"
-                                disabled={loading}
+                                disabled={loading || uploadingDocs || !accountData.finalClosingStatement || (requiresHudAndJv && (!accountData.finalHud || !accountData.jvAgreement))}
                                 className="w-full"
                                 style={{ backgroundColor: '#31C16B', color: '#021D12' }}
                             >

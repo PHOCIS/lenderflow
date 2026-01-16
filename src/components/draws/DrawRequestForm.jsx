@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { X } from 'lucide-react';
 
-export default function DrawRequestForm({ projects, onSubmit, onCancel }) {
+export default function DrawRequestForm({ account, onSubmit, onCancel }) {
     const [formData, setFormData] = useState({
         projectId: '',
         drawNumber: '',

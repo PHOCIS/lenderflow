@@ -1,7 +1,6 @@
 import Accounts from './pages/Accounts';
 import Dashboard from './pages/Dashboard';
 import DrawRequests from './pages/DrawRequests';
-import Projects from './pages/Projects';
 import Transactions from './pages/Transactions';
 import Exceptions from './pages/Exceptions';
 import Documentation from './pages/Documentation';
@@ -15,7 +14,6 @@ export const PAGES = {
     "Accounts": Accounts,
     "Dashboard": Dashboard,
     "DrawRequests": DrawRequests,
-    "Projects": Projects,
     "Transactions": Transactions,
     "Exceptions": Exceptions,
     "Documentation": Documentation,

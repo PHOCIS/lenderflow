@@ -7,10 +7,9 @@ import { base44 } from '@/api/base44Client';
 export default function Layout({ children, currentPageName }) {
     const navigation = [
         { name: 'Dashboard', icon: LayoutDashboard, page: 'Dashboard' },
-        { name: 'Projects', icon: Briefcase, page: 'Projects' },
-        { name: 'Draw Requests', icon: FileText, page: 'DrawRequests' },
         { name: 'Accounts', icon: Wallet, page: 'Accounts' },
         { name: 'Create Account', icon: Wallet, page: 'CreateAccount' },
+        { name: 'Draw Requests', icon: FileText, page: 'DrawRequests' },
         { name: 'Transactions', icon: ArrowLeftRight, page: 'Transactions' },
         { name: 'Exceptions', icon: AlertCircle, page: 'Exceptions' }
     ];
