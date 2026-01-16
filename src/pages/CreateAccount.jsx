@@ -16,7 +16,6 @@ export default function CreateAccountPage() {
 
     const [accountData, setAccountData] = useState({
         externalId: `acct-${Date.now()}`,
-        accountType: 'CHECKING',
         accountCategory: '',
         loanNumber: '',
         nickname: '',
@@ -62,7 +61,7 @@ export default function CreateAccountPage() {
             const result = await base44.functions.invoke('createPassportAccount', {
                 externalId: accountData.externalId,
                 customerExternalId: customers[0].externalId,
-                accountType: accountData.accountType
+                accountType: 'MONEY_MARKET'
             });
 
             // Set APY based on category
@@ -130,8 +129,8 @@ export default function CreateAccountPage() {
                                     <p><strong style={{ color: '#31C16B' }}>Account Created:</strong></p>
                                     <p>Nickname: {account.nickname || 'None'}</p>
                                     <p>Loan Number: {account.loanNumber || 'None'}</p>
-                                    <p>Category: {account.accountCategory}</p>
-                                    <p>APY Rate: {account.apyRate}%</p>
+                                    <p>Account Type: Clearing Account</p>
+                                    <p>Your APY Rate: {account.apyRate}%</p>
                                 </div>
                             </div>
 
@@ -185,13 +184,13 @@ export default function CreateAccountPage() {
                             <CardContent className="space-y-3">
                                 <div className="p-3 rounded" style={{ backgroundColor: '#31C16B20' }}>
                                     <p className="text-2xl font-bold" style={{ color: '#31C16B' }}>0% APY</p>
-                                    <p className="text-sm mt-1" style={{ color: '#ADE6C4' }}>Non-Interest Earning Escrow</p>
+                                    <p className="text-sm mt-1" style={{ color: '#ADE6C4' }}>You Earn 0%</p>
                                 </div>
                                 <ul className="space-y-2 text-sm" style={{ color: '#9AA5A0' }}>
-                                    <li>✓ Traditional escrow account</li>
+                                    <li>✓ Standard clearing account</li>
                                     <li>✓ FDIC insured</li>
                                     <li>✓ Requires Final HUD</li>
-                                    <li>✓ No additional documentation</li>
+                                    <li>✓ No revenue share</li>
                                 </ul>
                                 <Button className="w-full" style={{ backgroundColor: '#31C16B', color: '#021D12' }}>
                                     Select Traditional
@@ -211,16 +210,16 @@ export default function CreateAccountPage() {
                                 <div className="space-y-2">
                                     <div className="p-3 rounded" style={{ backgroundColor: '#31C16B20' }}>
                                         <p className="text-2xl font-bold" style={{ color: '#31C16B' }}>3% APY</p>
-                                        <p className="text-sm mt-1" style={{ color: '#ADE6C4' }}>Side-Car Account</p>
+                                        <p className="text-sm mt-1" style={{ color: '#ADE6C4' }}>You Earn 3%</p>
                                     </div>
                                     <div className="p-3 rounded" style={{ backgroundColor: '#31C16B20' }}>
                                         <p className="text-2xl font-bold" style={{ color: '#31C16B' }}>1% APY</p>
-                                        <p className="text-sm mt-1" style={{ color: '#ADE6C4' }}>Standard Interest-Earning</p>
+                                        <p className="text-sm mt-1" style={{ color: '#ADE6C4' }}>You Earn 1%</p>
                                     </div>
                                 </div>
                                 <ul className="space-y-2 text-sm" style={{ color: '#9AA5A0' }}>
-                                    <li>✓ Earn interest on idle funds</li>
-                                    <li>✓ FDIC insured</li>
+                                    <li>✓ Revenue share from PHOCIS earnings</li>
+                                    <li>✓ FDIC insured clearing account</li>
                                     <li>✓ Additional documentation required</li>
                                 </ul>
                                 <Button className="w-full" style={{ backgroundColor: '#31C16B', color: '#021D12' }}>
@@ -280,38 +279,23 @@ export default function CreateAccountPage() {
 
                             {selectedPath === 'interest' && (
                                 <div>
-                                    <Label style={{ color: '#ADE6C4' }}>Interest Account Type *</Label>
+                                    <Label style={{ color: '#ADE6C4' }}>Revenue Share Option *</Label>
                                     <Select
                                         value={accountData.accountCategory}
                                         onValueChange={(value) => setAccountData({...accountData, accountCategory: value})}
                                     >
                                         <SelectTrigger style={{ backgroundColor: '#021D12', borderColor: '#31C16B40', color: '#ADE6C4' }}>
-                                            <SelectValue placeholder="Select account category" />
+                                            <SelectValue placeholder="Select your APY rate" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="SIDECAR_3PCT">Side-Car Account (3% APY)</SelectItem>
-                                            <SelectItem value="INTEREST_EARNING_1PCT">Standard Interest-Earning (1% APY)</SelectItem>
+                                            <SelectItem value="SIDECAR_3PCT">3% APY (Side-Car)</SelectItem>
+                                            <SelectItem value="INTEREST_EARNING_1PCT">1% APY (Standard)</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
                             )}
 
-                            <div>
-                                <Label style={{ color: '#ADE6C4' }}>Account Type *</Label>
-                                <Select
-                                    value={accountData.accountType}
-                                    onValueChange={(value) => setAccountData({...accountData, accountType: value})}
-                                >
-                                    <SelectTrigger style={{ backgroundColor: '#021D12', borderColor: '#31C16B40', color: '#ADE6C4' }}>
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="CHECKING">Checking</SelectItem>
-                                        <SelectItem value="SAVINGS">Savings</SelectItem>
-                                        <SelectItem value="MONEY_MARKET">Money Market</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
+
 
                             {selectedPath === 'traditional' && (
                                 <div>
@@ -428,7 +412,7 @@ export default function CreateAccountPage() {
 
                             <div className="p-3 rounded" style={{ backgroundColor: '#9AA5A020' }}>
                                 <p className="text-sm" style={{ color: '#9AA5A0' }}>
-                                    This creates a sub-account under your existing customer profile. Funds are never commingled between accounts.
+                                    All accounts are FDIC-insured Clearing Accounts. Funds are never commingled between accounts.
                                 </p>
                             </div>
 

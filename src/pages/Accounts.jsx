@@ -44,7 +44,7 @@ export default function Accounts() {
                                     <div className="flex justify-between items-start">
                                         <div className="flex-1">
                                             <CardTitle style={{ color: '#31C16B' }}>
-                                                {account.nickname || account.loanNumber || account.accountType}
+                                                {account.nickname || account.loanNumber || 'Clearing Account'}
                                             </CardTitle>
                                             {account.loanNumber && (
                                                 <p className="text-sm mt-1" style={{ color: '#9AA5A0' }}>
@@ -52,7 +52,7 @@ export default function Accounts() {
                                                 </p>
                                             )}
                                             <p className="text-sm" style={{ color: '#9AA5A0' }}>
-                                                {account.accountNumber}
+                                                {account.accountNumber} • {account.apyRate || 0}% APY
                                             </p>
                                         </div>
                                         <Badge style={{ backgroundColor: '#31C16B20', color: '#31C16B' }}>
