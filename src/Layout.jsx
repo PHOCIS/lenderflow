@@ -10,10 +10,9 @@ export default function Layout({ children, currentPageName }) {
         { name: 'Projects', icon: Briefcase, page: 'Projects' },
         { name: 'Draw Requests', icon: FileText, page: 'DrawRequests' },
         { name: 'Accounts', icon: Wallet, page: 'Accounts' },
+        { name: 'Create Account', icon: Wallet, page: 'CreateAccount' },
         { name: 'Transactions', icon: ArrowLeftRight, page: 'Transactions' },
-        { name: 'Exceptions', icon: AlertCircle, page: 'Exceptions' },
-        { name: 'Docs', icon: FileText, page: 'Documentation' },
-        { name: 'Testing', icon: FileText, page: 'Testing' }
+        { name: 'Exceptions', icon: AlertCircle, page: 'Exceptions' }
     ];
 
     const handleLogout = () => {
