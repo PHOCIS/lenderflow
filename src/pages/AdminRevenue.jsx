@@ -1,22 +1,54 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { DollarSign, TrendingUp, Percent } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { DollarSign, TrendingUp, Percent, AlertCircle } from 'lucide-react';
 
 export default function AdminRevenue() {
+    const [user, setUser] = useState(null);
+
+    useEffect(() => {
+        base44.auth.me().then(setUser);
+    }, []);
+
+    const hasAccess = user?.role === 'admin' || user?.customRoles?.includes('Revenue Viewer');
+
     const { data: accounts, isLoading } = useQuery({
         queryKey: ['accounts-admin'],
         queryFn: () => base44.entities.PassportAccount.list('-created_date'),
-        initialData: []
+        initialData: [],
+        enabled: hasAccess
     });
 
     const { data: earnings, isLoading: earningsLoading } = useQuery({
         queryKey: ['apy-earnings'],
         queryFn: () => base44.entities.ApyEarning.list('-created_date', 100),
-        initialData: []
+        initialData: [],
+        enabled: hasAccess
     });
+
+    if (!user) {
+        return (
+            <div className="min-h-screen p-6 flex items-center justify-center" style={{ backgroundColor: '#021D12' }}>
+                <div style={{ color: '#9AA5A0' }}>Loading...</div>
+            </div>
+        );
+    }
+
+    if (!hasAccess) {
+        return (
+            <div className="min-h-screen p-6 flex items-center justify-center" style={{ backgroundColor: '#021D12' }}>
+                <Alert style={{ backgroundColor: '#FF000020', borderColor: '#FF0000', maxWidth: '500px' }}>
+                    <AlertCircle className="w-4 h-4" style={{ color: '#FF0000' }} />
+                    <AlertDescription style={{ color: '#FF0000' }}>
+                        Access Denied: Revenue Viewer role or Admin privileges required
+                    </AlertDescription>
+                </Alert>
+            </div>
+        );
+    }
 
     const totalNetRevenue = accounts.reduce((sum, acc) => {
         const avgBalance = acc.balance || 0;
