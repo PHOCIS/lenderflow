@@ -72,51 +72,42 @@ export default function DrawRequests() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6">
+        <div className="min-h-screen p-6" style={{ backgroundColor: '#021D12' }}>
             <div className="max-w-7xl mx-auto">
                 <div className="flex justify-between items-center mb-8">
                     <div>
-                        <h1 className="text-3xl font-bold text-white mb-2">Draw Requests</h1>
-                        <p className="text-slate-400">Manage project disbursements</p>
+                        <h1 className="text-3xl font-bold mb-2" style={{ color: '#31C16B' }}>Draw Requests</h1>
+                        <p style={{ color: '#9AA5A0' }}>Manage disbursements from accounts</p>
                     </div>
                     <Button 
                         onClick={() => setShowForm(!showForm)}
-                        className="bg-emerald-600 hover:bg-emerald-700"
+                        style={{ backgroundColor: '#31C16B', color: '#021D12' }}
                     >
                         <Plus className="w-5 h-5 mr-2" />
                         New Draw Request
                     </Button>
                 </div>
 
-                {/* Status filters */}
                 <div className="flex gap-3 mb-6 overflow-x-auto pb-2">
                     <Button
                         variant={selectedStatus === 'all' ? 'default' : 'outline'}
                         onClick={() => setSelectedStatus('all')}
-                        className={selectedStatus === 'all' ? 'bg-emerald-600' : 'border-slate-600 text-slate-300'}
+                        style={selectedStatus === 'all' ? { backgroundColor: '#31C16B', color: '#021D12' } : { borderColor: '#31C16B40', color: '#9AA5A0' }}
                     >
                         All ({draws.length})
                     </Button>
                     <Button
                         variant={selectedStatus === 'SUBMITTED' ? 'default' : 'outline'}
                         onClick={() => setSelectedStatus('SUBMITTED')}
-                        className={selectedStatus === 'SUBMITTED' ? 'bg-yellow-600' : 'border-slate-600 text-slate-300'}
+                        style={selectedStatus === 'SUBMITTED' ? { backgroundColor: '#31C16B', color: '#021D12' } : { borderColor: '#31C16B40', color: '#9AA5A0' }}
                     >
                         <Clock className="w-4 h-4 mr-2" />
                         Submitted ({statusCounts.SUBMITTED})
                     </Button>
                     <Button
-                        variant={selectedStatus === 'UNDER_REVIEW' ? 'default' : 'outline'}
-                        onClick={() => setSelectedStatus('UNDER_REVIEW')}
-                        className={selectedStatus === 'UNDER_REVIEW' ? 'bg-blue-600' : 'border-slate-600 text-slate-300'}
-                    >
-                        <AlertCircle className="w-4 h-4 mr-2" />
-                        Under Review ({statusCounts.UNDER_REVIEW})
-                    </Button>
-                    <Button
                         variant={selectedStatus === 'APPROVED' ? 'default' : 'outline'}
                         onClick={() => setSelectedStatus('APPROVED')}
-                        className={selectedStatus === 'APPROVED' ? 'bg-green-600' : 'border-slate-600 text-slate-300'}
+                        style={selectedStatus === 'APPROVED' ? { backgroundColor: '#31C16B', color: '#021D12' } : { borderColor: '#31C16B40', color: '#9AA5A0' }}
                     >
                         <CheckCircle className="w-4 h-4 mr-2" />
                         Approved ({statusCounts.APPROVED})
@@ -124,26 +115,31 @@ export default function DrawRequests() {
                     <Button
                         variant={selectedStatus === 'PAID' ? 'default' : 'outline'}
                         onClick={() => setSelectedStatus('PAID')}
-                        className={selectedStatus === 'PAID' ? 'bg-emerald-600' : 'border-slate-600 text-slate-300'}
+                        style={selectedStatus === 'PAID' ? { backgroundColor: '#31C16B', color: '#021D12' } : { borderColor: '#31C16B40', color: '#9AA5A0' }}
                     >
                         Paid ({statusCounts.PAID})
                     </Button>
                 </div>
 
-                {showForm && (
+                {showForm && accounts.length > 0 && (
                     <DrawRequestForm
-                        projects={projects}
+                        account={accounts[0]}
                         onSubmit={(data) => createDraw.mutate(data)}
                         onCancel={() => setShowForm(false)}
                     />
+                )}
+                
+                {showForm && accounts.length === 0 && (
+                    <div className="p-4 rounded mb-6" style={{ backgroundColor: '#31C16B20', color: '#31C16B' }}>
+                        No accounts available. Create an account first.
+                    </div>
                 )}
 
                 <div className="grid grid-cols-1 gap-4">
                     {filteredDraws.map(draw => (
                         <DrawRequestCard
                             key={draw.id}
-                            draw={draw}
-                            projects={projects}
+                            drawRequest={draw}
                             onUpdateStatus={updateDrawStatus.mutate}
                             onExecutePayment={executePayment.mutate}
                         />
@@ -152,7 +148,7 @@ export default function DrawRequests() {
 
                 {!isLoading && filteredDraws.length === 0 && (
                     <div className="text-center py-16">
-                        <p className="text-slate-400 text-lg">No draw requests found</p>
+                        <p className="text-lg" style={{ color: '#9AA5A0' }}>No draw requests found</p>
                     </div>
                 )}
             </div>
