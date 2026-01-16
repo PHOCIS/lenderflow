@@ -4,11 +4,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft, Plus, DollarSign } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import DrawRequestForm from '../components/draws/DrawRequestForm';
 import DrawRequestCard from '../components/draws/DrawRequestCard';
+import EarningsTab from '../components/account/EarningsTab';
+import StatementsTab from '../components/account/StatementsTab';
 
 export default function AccountDetailPage() {
     const [showDrawForm, setShowDrawForm] = useState(false);
@@ -126,42 +129,60 @@ export default function AccountDetailPage() {
                     </CardContent>
                 </Card>
 
-                <div className="flex justify-between items-center mb-6">
-                    <h2 className="text-2xl font-bold" style={{ color: '#31C16B' }}>Draw Requests</h2>
-                    <Button
-                        onClick={() => setShowDrawForm(!showDrawForm)}
-                        style={{ backgroundColor: '#31C16B', color: '#021D12' }}
-                    >
-                        <DollarSign className="w-4 h-4 mr-2" />
-                        Request Draw
-                    </Button>
-                </div>
+                <Tabs defaultValue="draws" className="w-full">
+                    <TabsList className="mb-6" style={{ backgroundColor: '#021D1240', borderColor: '#31C16B40' }}>
+                        <TabsTrigger value="draws" style={{ color: '#9AA5A0' }}>Draw Requests</TabsTrigger>
+                        <TabsTrigger value="earnings" style={{ color: '#9AA5A0' }}>Earnings</TabsTrigger>
+                        <TabsTrigger value="statements" style={{ color: '#9AA5A0' }}>Statements</TabsTrigger>
+                    </TabsList>
 
-                {showDrawForm && account && (
-                    <div className="mb-6">
-                        <DrawRequestForm
-                            account={account}
-                            onSubmit={createDrawMutation.mutate}
-                            onCancel={() => setShowDrawForm(false)}
-                        />
-                    </div>
-                )}
-
-                <div className="space-y-4">
-                    {drawRequests.map(draw => (
-                        <DrawRequestCard
-                            key={draw.id}
-                            drawRequest={draw}
-                            onUpdateStatus={updateDrawStatusMutation.mutate}
-                            onExecutePayment={executePaymentMutation.mutate}
-                        />
-                    ))}
-                    {drawRequests.length === 0 && (
-                        <div className="text-center py-12" style={{ color: '#9AA5A0' }}>
-                            No draw requests for this account
+                    <TabsContent value="draws">
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-2xl font-bold" style={{ color: '#31C16B' }}>Draw Requests</h2>
+                            <Button
+                                onClick={() => setShowDrawForm(!showDrawForm)}
+                                style={{ backgroundColor: '#31C16B', color: '#021D12' }}
+                            >
+                                <DollarSign className="w-4 h-4 mr-2" />
+                                Request Draw
+                            </Button>
                         </div>
-                    )}
-                </div>
+
+                        {showDrawForm && account && (
+                            <div className="mb-6">
+                                <DrawRequestForm
+                                    account={account}
+                                    onSubmit={createDrawMutation.mutate}
+                                    onCancel={() => setShowDrawForm(false)}
+                                />
+                            </div>
+                        )}
+
+                        <div className="space-y-4">
+                            {drawRequests.map(draw => (
+                                <DrawRequestCard
+                                    key={draw.id}
+                                    drawRequest={draw}
+                                    onUpdateStatus={updateDrawStatusMutation.mutate}
+                                    onExecutePayment={executePaymentMutation.mutate}
+                                />
+                            ))}
+                            {drawRequests.length === 0 && (
+                                <div className="text-center py-12" style={{ color: '#9AA5A0' }}>
+                                    No draw requests for this account
+                                </div>
+                            )}
+                        </div>
+                    </TabsContent>
+
+                    <TabsContent value="earnings">
+                        <EarningsTab accountId={account.id} />
+                    </TabsContent>
+
+                    <TabsContent value="statements">
+                        <StatementsTab accountId={account.id} />
+                    </TabsContent>
+                </Tabs>
             </div>
         </div>
     );
