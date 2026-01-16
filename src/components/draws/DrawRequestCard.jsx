@@ -170,16 +170,36 @@ export default function DrawRequestCard({ draw, projects, onUpdateStatus, onExec
                 {/* Execute payment for approved draws */}
                 {draw.status === 'APPROVED' && (
                     <div className="pt-4 border-t border-slate-700">
-                        <Button 
-                            onClick={() => onExecutePayment({ 
-                                drawRequestId: draw.id, 
-                                paymentMethod: draw.paymentMethod 
-                            })}
-                            className="bg-emerald-600 hover:bg-emerald-700 w-full"
-                        >
-                            <Send className="w-4 h-4 mr-2" />
-                            Execute Payment ({draw.paymentMethod})
-                        </Button>
+                        {draw.paymentMethod === 'WIRE' ? (
+                            <Button 
+                                onClick={() => {
+                                    const confirm = window.confirm(
+                                        `Confirm Wire Transfer:\n\nAmount: $${draw.approvedAmount?.toLocaleString()}\n\nThis action cannot be undone.`
+                                    );
+                                    if (confirm) {
+                                        onExecutePayment({ 
+                                            drawRequestId: draw.id, 
+                                            paymentMethod: draw.paymentMethod 
+                                        });
+                                    }
+                                }}
+                                className="bg-emerald-600 hover:bg-emerald-700 w-full"
+                            >
+                                <Send className="w-4 h-4 mr-2" />
+                                Execute Wire Transfer (Dual Confirm)
+                            </Button>
+                        ) : (
+                            <Button 
+                                onClick={() => onExecutePayment({ 
+                                    drawRequestId: draw.id, 
+                                    paymentMethod: draw.paymentMethod 
+                                })}
+                                className="bg-emerald-600 hover:bg-emerald-700 w-full"
+                            >
+                                <Send className="w-4 h-4 mr-2" />
+                                Execute Payment ({draw.paymentMethod})
+                            </Button>
+                        )}
                     </div>
                 )}
 
