@@ -16,7 +16,7 @@ export default function CreateAccountPage() {
 
     const [accountData, setAccountData] = useState({
         externalId: `acct-${Date.now()}`,
-        accountCategory: '',
+        earnProgram: '',
         loanNumber: '',
         nickname: '',
         finalClosingStatement: null,
@@ -52,10 +52,10 @@ export default function CreateAccountPage() {
             }
 
             // Create account via Passport
-            // Set category based on path
-            let category = accountData.accountCategory;
+            // Set earn program based on path
+            let earnProgram = accountData.earnProgram;
             if (selectedPath === 'traditional') {
-                category = 'TRADITIONAL_ESCROW';
+                earnProgram = 'TRADITIONAL';
             }
 
             const result = await base44.functions.invoke('createPassportAccount', {
@@ -254,7 +254,7 @@ export default function CreateAccountPage() {
         );
     }
 
-    const requiresHudAndJv = accountData.accountCategory === 'INTEREST_EARNING_1PCT';
+    const requiresHudAndJv = accountData.earnProgram === 'STANDARD';
 
     return (
         <div className="min-h-screen p-6" style={{ backgroundColor: '#021D12' }}>
@@ -341,7 +341,7 @@ export default function CreateAccountPage() {
                                 </div>
                             )}
 
-                            {selectedPath === 'interest' && accountData.accountCategory === 'SIDECAR_3PCT' && (
+                            {selectedPath === 'interest' && accountData.earnProgram === 'SIDE_CAR' && (
                                 <div>
                                     <Label style={{ color: '#ADE6C4' }}>Final Closing Statement *</Label>
                                     <div className="mt-2">
@@ -440,12 +440,12 @@ export default function CreateAccountPage() {
                             <Button
                                 type="submit"
                                 disabled={
-                                    loading || 
-                                    uploadingDocs || 
-                                    !accountData.accountCategory ||
-                                    (selectedPath === 'traditional' && !accountData.finalHud) ||
-                                    (selectedPath === 'interest' && accountData.accountCategory === 'SIDECAR_3PCT' && !accountData.finalClosingStatement) ||
-                                    (requiresHudAndJv && (!accountData.finalClosingStatement || !accountData.finalHud || !accountData.jvAgreement))
+                                   loading || 
+                                   uploadingDocs || 
+                                   (selectedPath === 'interest' && !accountData.earnProgram) ||
+                                   (selectedPath === 'traditional' && !accountData.finalHud) ||
+                                   (selectedPath === 'interest' && accountData.earnProgram === 'SIDE_CAR' && !accountData.finalClosingStatement) ||
+                                   (requiresHudAndJv && (!accountData.finalClosingStatement || !accountData.finalHud || !accountData.jvAgreement))
                                 }
                                 className="w-full"
                                 style={{ backgroundColor: '#31C16B', color: '#021D12' }}
