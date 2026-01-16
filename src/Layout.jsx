@@ -66,7 +66,8 @@ export default function Layout({ children, currentPageName }) {
         { name: 'Transactions', icon: ArrowLeftRight, page: 'Transactions', visible: true },
         { name: 'Exceptions', icon: AlertCircle, page: 'Exceptions', visible: true },
         { name: 'Revenue', icon: DollarSign, page: 'AdminRevenue', visible: hasRevenueAccess },
-        { name: 'User Management', icon: LayoutDashboard, page: 'UserManagement', visible: isAdmin }
+        { name: 'User Management', icon: LayoutDashboard, page: 'UserManagement', visible: isAdmin },
+        { name: 'Compliance Test', icon: FileText, page: 'ComplianceTest', visible: isAdmin }
     ].filter(item => item.visible);
 
     const handleLogout = () => {
