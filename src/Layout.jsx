@@ -9,7 +9,6 @@ export default function Layout({ children, currentPageName }) {
         { name: 'Dashboard', icon: LayoutDashboard, page: 'Dashboard' },
         { name: 'Accounts', icon: Wallet, page: 'Accounts' },
         { name: 'Create Account', icon: Wallet, page: 'CreateAccount' },
-        { name: 'Draw Requests', icon: FileText, page: 'DrawRequests' },
         { name: 'Transactions', icon: ArrowLeftRight, page: 'Transactions' },
         { name: 'Exceptions', icon: AlertCircle, page: 'Exceptions' },
         { name: 'Revenue (Admin)', icon: DollarSign, page: 'AdminRevenue' }

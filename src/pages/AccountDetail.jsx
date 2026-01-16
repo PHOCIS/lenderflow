@@ -132,8 +132,8 @@ export default function AccountDetailPage() {
                         onClick={() => setShowDrawForm(!showDrawForm)}
                         style={{ backgroundColor: '#31C16B', color: '#021D12' }}
                     >
-                        <Plus className="w-4 h-4 mr-2" />
-                        New Draw Request
+                        <DollarSign className="w-4 h-4 mr-2" />
+                        Request Draw
                     </Button>
                 </div>
 
