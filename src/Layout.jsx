@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from './utils';
+import { createPageUrl } from '@/utils';
 import { LayoutDashboard, Briefcase, FileText, Wallet, ArrowLeftRight, Settings, LogOut } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
