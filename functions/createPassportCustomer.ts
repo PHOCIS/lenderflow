@@ -12,15 +12,12 @@ Deno.serve(async (req) => {
         const payload = await req.json();
         const {
             externalId,
-            customerType,
-            legalName,
-            ein,
-            doingBusinessAs,
-            email,
-            phone,
-            businessCategory,
-            mailingAddress,
-            beneficialOwners
+            type,
+            individual,
+            business,
+            owners,
+            isPaperless,
+            linkedDocument
         } = payload;
 
         // Passport API request
@@ -29,15 +26,12 @@ Deno.serve(async (req) => {
 
         const passportPayload = {
             externalId,
-            customerType,
-            legalName,
-            ein,
-            doingBusinessAs,
-            email,
-            phone,
-            businessCategory,
-            mailingAddress,
-            beneficialOwners
+            type,
+            individual,
+            business,
+            owners,
+            isPaperless,
+            linkedDocument
         };
 
         // Call Passport API to create customer
@@ -60,25 +54,43 @@ Deno.serve(async (req) => {
 
         const passportData = await passportResponse.json();
 
-        // Store in our database
-        const customer = await base44.asServiceRole.entities.PassportCustomer.create({
-            externalId,
+        // Extract data based on customer type
+        let customerData = {
+            externalId: externalId || passportData.externalId,
             passportId: passportData.id?.toString(),
-            customerType,
-            legalName,
-            ein,
-            doingBusinessAs,
-            email,
-            phone,
-            businessCategory,
-            mailingAddress,
-            status: 'PENDING',
-            cipStatus: passportData.verification?.cipStatus || 'PENDING_VERIFICATION',
-            ofacStatus: passportData.verification?.ofacStatus || 'PENDING_VERIFICATION',
-            metadata: {
-                passportResponse: passportData
-            }
-        });
+            customerType: type,
+            status: passportData.status || 'PENDING',
+            metadata: { passportResponse: passportData }
+        };
+
+        // Add type-specific fields
+        if (type === 'BUSINESS' && business) {
+            customerData.legalName = business.legalName;
+            customerData.ein = business.ein;
+            customerData.doingBusinessAs = business.doingBusinessAs;
+            customerData.email = business.email;
+            customerData.phone = business.phone;
+            customerData.businessCategory = business.businessCategory;
+            customerData.mailingAddress = business.mailingAddress?.[0];
+        } else if (type === 'INDIVIDUAL' && individual) {
+            customerData.legalName = `${individual.firstName} ${individual.lastName}`;
+            customerData.email = individual.email;
+            customerData.phone = individual.mobilePhone || individual.homePhone;
+            customerData.mailingAddress = individual.mailingAddress?.[0];
+        }
+
+        // Add verification status
+        const verification = type === 'BUSINESS' 
+            ? passportData.business?.verification 
+            : (type === 'INDIVIDUAL' ? passportData.individual?.verification : passportData.verification);
+        
+        customerData.cipStatus = verification?.cipStatus || 'PENDING_VERIFICATION';
+        customerData.ofacStatus = verification?.ofacStatus || 'PENDING_VERIFICATION';
+        customerData.cipStatusDate = verification?.cipStatusDate;
+        customerData.ofacStatusDate = verification?.ofacStatusDate;
+
+        // Store in our database
+        const customer = await base44.asServiceRole.entities.PassportCustomer.create(customerData);
 
         // Audit log
         await base44.asServiceRole.entities.AuditLog.create({

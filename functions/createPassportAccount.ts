@@ -33,8 +33,8 @@ Deno.serve(async (req) => {
 
         const passportPayload = {
             externalId,
-            accountType,
-            category: 'BANKING_SERVICES'
+            purpose: accountType === 'CHECKING' ? 'checking' : (accountType === 'SAVINGS' ? 'savings' : 'checking'),
+            isCustomerOwned: true
         };
 
         // Create account via Passport API

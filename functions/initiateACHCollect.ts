@@ -42,12 +42,17 @@ Deno.serve(async (req) => {
         const passportPayload = {
             externalId: idempotencyKey,
             amount,
+            type: 'ACH',
             description,
-            externalAccountId: externalBank.passportExternalAccountId
+            source: {
+                externalAccount: {
+                    id: externalBank.passportExternalAccountId
+                }
+            }
         };
 
         const passportResponse = await fetch(
-            `${passportApiUrl}/v1/customer/externalId/${account.customerExternalId}/account/externalId/${account.externalId}/collect`,
+            `${passportApiUrl}/v1/customer/externalId/${account.customerExternalId}/account/externalId/${account.externalId}/transaction`,
             {
                 method: 'POST',
                 headers: {

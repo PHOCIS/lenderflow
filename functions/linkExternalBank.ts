@@ -27,11 +27,14 @@ Deno.serve(async (req) => {
 
         const passportPayload = {
             externalId,
-            accountType,
+            holderName: accountHolderName,
             accountNumber,
             routingNumber,
-            bankName,
-            accountHolderName
+            type: accountType,
+            holderType: 'CONSUMER',
+            validateAccount: [{ ews: true }],
+            prenote: 'NEVER',
+            microDeposit: 'NEVER'
         };
 
         // Link external account via Passport API
