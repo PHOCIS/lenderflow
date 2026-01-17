@@ -11,9 +11,9 @@ Deno.serve(async (req) => {
 
         const { reset } = await req.json().catch(() => ({}));
 
-        // Demo customer details
-        const demoEmail = 'demo@phocisdemo.com';
+        // Demo customer details (view-only, no login)
         const demoExternalId = 'DEMO_CUSTOMER_001';
+        const demoEmail = 'demo-data@phocis-internal.com';
 
         // Clean up existing demo data if reset requested
         if (reset) {

@@ -57,34 +57,24 @@ export default function DemoSetupPage() {
 
                 <Card style={{ backgroundColor: '#0C120B', borderColor: '#31C16B20' }}>
                     <CardHeader>
-                        <CardTitle style={{ color: '#AAF767' }}>Demo Account Credentials</CardTitle>
+                        <CardTitle style={{ color: '#AAF767' }}>Sales Demo Data Generator</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <div className="p-4 rounded-lg" style={{ backgroundColor: '#021D1220' }}>
-                            <p className="text-sm mb-2" style={{ color: '#9AA5A0' }}>Email:</p>
-                            <code className="text-lg font-mono" style={{ color: '#31C16B' }}>
-                                demo@phocisdemo.com
-                            </code>
-                        </div>
-
                         <Alert style={{ backgroundColor: '#31C16B10', borderColor: '#31C16B' }}>
                             <AlertDescription style={{ color: '#9AA5A0' }}>
-                                Use this email to invite the demo user, or create a user with this email manually.
-                                After seeding, you can log in with this account to demonstrate the platform.
+                                Creates demo customer data visible only in admin views. No login credentials - you view the demo data through your admin account.
                             </AlertDescription>
                         </Alert>
 
                         <div className="space-y-3">
-                            <h4 className="font-semibold" style={{ color: '#AAF767' }}>What gets created:</h4>
+                            <h4 className="font-semibold" style={{ color: '#AAF767' }}>Demo Data Includes:</h4>
                             <ul className="space-y-2 text-sm" style={{ color: '#9AA5A0' }}>
-                                <li>✓ Demo Customer: Sunset Capital Partners LLC</li>
-                                <li>✓ Master Account: $125,000 balance</li>
-                                <li>✓ Sub-Account 1 (STANDARD): $500,000 balance, 1% earn rate</li>
-                                <li>✓ Sub-Account 2 (SIDE_CAR): $750,000 balance, 3% earn rate</li>
-                                <li>✓ 3 Sample Deposit Transactions</li>
-                                <li>✓ 2 Draw Requests (1 approved, 1 paid)</li>
-                                <li>✓ January 2026 APY Earnings</li>
-                                <li>✓ Completed Onboarding</li>
+                                <li>✓ Customer: Sunset Capital Partners LLC</li>
+                                <li>✓ Master Account: $125,000</li>
+                                <li>✓ Sub-Account (STANDARD): $500,000 @ 1%</li>
+                                <li>✓ Sub-Account (SIDE_CAR): $750,000 @ 3%</li>
+                                <li>✓ Sample Transactions & Draws</li>
+                                <li>✓ Monthly Statements (Dec 2025, Jan 2026)</li>
                             </ul>
                         </div>
 
@@ -99,7 +89,7 @@ export default function DemoSetupPage() {
                                 ) : (
                                     <Play className="h-4 w-4 mr-2" />
                                 )}
-                                Create Demo Account
+                                Generate Demo Data
                             </Button>
 
                             <Button
@@ -109,7 +99,7 @@ export default function DemoSetupPage() {
                                 style={{ borderColor: '#FF6B6B', color: '#FF6B6B' }}
                             >
                                 <Trash2 className="h-4 w-4 mr-2" />
-                                Reset & Recreate
+                                Reset Demo
                             </Button>
                         </div>
                     </CardContent>
@@ -129,15 +119,13 @@ export default function DemoSetupPage() {
                         <CheckCircle className="h-4 w-4" />
                         <AlertDescription>
                             <p className="font-semibold mb-2" style={{ color: '#31C16B' }}>
-                                {result.message}
+                                Demo data created! View in your admin screens.
                             </p>
                             <div className="text-sm space-y-1" style={{ color: '#9AA5A0' }}>
                                 <p>Customer: {result.data.customer.legalName}</p>
-                                <p>Email: {result.data.customer.email}</p>
-                                <p>Master Account Balance: ${result.data.accounts.master.balance.toLocaleString()}</p>
-                                <p>Sub-Accounts: {result.data.accounts.subAccounts.length}</p>
-                                <p>Transactions Created: {result.data.stats.transactions}</p>
-                                <p>Draw Requests: {result.data.stats.drawRequests}</p>
+                                <p>Accounts: {result.data.accounts.subAccounts.length + 1}</p>
+                                <p>Total AUM: ${(result.data.accounts.master.balance + result.data.accounts.subAccounts.reduce((sum, acc) => sum + acc.balance, 0)).toLocaleString()}</p>
+                                <p>Statements: {result.data.stats.statements}</p>
                             </div>
                         </AlertDescription>
                     </Alert>
@@ -145,37 +133,25 @@ export default function DemoSetupPage() {
 
                 <Card style={{ backgroundColor: '#0C120B', borderColor: '#31C16B20' }}>
                     <CardHeader>
-                        <CardTitle style={{ color: '#AAF767' }}>Sales Demo Tips</CardTitle>
+                        <CardTitle style={{ color: '#AAF767' }}>How to Use for Sales Calls</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <ul className="space-y-3 text-sm" style={{ color: '#9AA5A0' }}>
                             <li>
-                                <span className="font-semibold" style={{ color: '#AAF767' }}>1. Login:</span>
-                                {' '}Use demo@phocisdemo.com to access the demo account
+                                <span className="font-semibold" style={{ color: '#AAF767' }}>1. Generate:</span>
+                                {' '}Click "Generate Demo Data" before your sales call
                             </li>
                             <li>
-                                <span className="font-semibold" style={{ color: '#AAF767' }}>2. Show Dashboard:</span>
-                                {' '}Highlight the clean interface and key metrics
+                                <span className="font-semibold" style={{ color: '#AAF767' }}>2. View as Admin:</span>
+                                {' '}Navigate to Accounts, Transactions, etc. to show demo data
                             </li>
                             <li>
-                                <span className="font-semibold" style={{ color: '#AAF767' }}>3. Walk Through Accounts:</span>
-                                {' '}Show both STANDARD (1%) and SIDE_CAR (3%) earn programs
+                                <span className="font-semibold" style={{ color: '#AAF767' }}>3. Highlight Features:</span>
+                                {' '}Show STANDARD (1%) vs SIDE_CAR (3%) earn programs
                             </li>
                             <li>
-                                <span className="font-semibold" style={{ color: '#AAF767' }}>4. Demo Draws:</span>
-                                {' '}Show the approved and paid draw requests
-                            </li>
-                            <li>
-                                <span className="font-semibold" style={{ color: '#AAF767' }}>5. Show Earnings:</span>
-                                {' '}Navigate to account details to show APY earnings
-                            </li>
-                            <li>
-                                <span className="font-semibold" style={{ color: '#AAF767' }}>6. Create New Account:</span>
-                                {' '}Demonstrate the account creation flow
-                            </li>
-                            <li>
-                                <span className="font-semibold" style={{ color: '#AAF767' }}>7. Reset Between Calls:</span>
-                                {' '}Use "Reset & Recreate" to start fresh for each demo
+                                <span className="font-semibold" style={{ color: '#AAF767' }}>4. Reset:</span>
+                                {' '}Use "Reset Demo" to clean up after each call
                             </li>
                         </ul>
                     </CardContent>
