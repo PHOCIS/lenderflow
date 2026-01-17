@@ -24,12 +24,12 @@ export default function Footer() {
     ];
 
     const connectLinks = [
-        { label: 'LinkedIn (Company)', href: 'https://linkedin.com/company/phocistech', external: true },
-        { label: 'LinkedIn (CEO)', href: 'https://linkedin.com/in/jack-phocis', external: true },
-        { label: 'YouTube', href: 'https://youtube.com/@phocistech', external: true },
-        { label: 'Facebook', href: 'https://facebook.com/phocistech', external: true },
-        { label: 'Patreon', href: 'https://patreon.com/phocistech', external: true },
-        { label: 'Meme Coin', href: 'https://phocistech.com/meme', external: true }
+        { label: 'Facebook', href: 'https://www.facebook.com/Phociscapital/', external: true },
+        { label: 'YouTube', href: 'https://www.youtube.com/@phociscapital', external: true },
+        { label: 'LinkedIn', href: 'https://www.linkedin.com/company/phocis-tech', external: true },
+        { label: 'Website', href: 'https://phocistech.com/', external: true },
+        { label: 'Patreon', href: 'https://www.patreon.com/c/PHOCISCap', external: true },
+        { label: 'X (Twitter)', href: 'https://x.com/PHOCISTech', external: true }
     ];
 
     const LinkComponent = ({ link }) => {
