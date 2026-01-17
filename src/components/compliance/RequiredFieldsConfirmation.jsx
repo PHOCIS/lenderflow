@@ -32,6 +32,9 @@ export default function RequiredFieldsConfirmation({ closing, onComplete }) {
         try {
             setSubmitting(true);
 
+            // Get current user
+            const user = await base44.auth.me();
+
             // If any manual edits, update the closing with edited values
             if (Object.keys(editedValues).length > 0) {
                 const updatedFields = { ...hudFields };
@@ -43,7 +46,7 @@ export default function RequiredFieldsConfirmation({ closing, onComplete }) {
                         source: {
                             ...updatedFields[key]?.source,
                             manualOverride: true,
-                            overrideBy: (await base44.auth.me()).email,
+                            overrideBy: user.email,
                             overrideAt: new Date().toISOString()
                         }
                     };
@@ -55,7 +58,6 @@ export default function RequiredFieldsConfirmation({ closing, onComplete }) {
             }
 
             // Mark as confirmed
-            const user = await base44.auth.me();
             await base44.entities.Closing.update(closing.id, {
                 requiredFieldsConfirmed: true,
                 requiredFieldsConfirmedAt: new Date().toISOString(),
