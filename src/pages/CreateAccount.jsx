@@ -5,14 +5,23 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { CheckCircle2, Upload } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { CheckCircle2, Upload, Loader2 } from 'lucide-react';
+import HudUploadStep from '../components/compliance/HudUploadStep';
+import RequiredFieldsConfirmation from '../components/compliance/RequiredFieldsConfirmation';
+import ComplianceResults from '../components/compliance/ComplianceResults';
 
 export default function CreateAccountPage() {
     const [loading, setLoading] = useState(false);
     const [account, setAccount] = useState(null);
+    const [closing, setClosing] = useState(null);
+    const [customer, setCustomer] = useState(null);
+    const [step, setStep] = useState('type-selection'); // type-selection, account-details, hud-upload, fields-confirmation, disclosures, compliance, complete
     const [uploadingDocs, setUploadingDocs] = useState(false);
     const [selectedPath, setSelectedPath] = useState(null);
-    const [needsDisclosures, setNeedsDisclosures] = useState(false);
+    const [complianceResult, setComplianceResult] = useState(null);
+    const [findings, setFindings] = useState([]);
+    const [signingDisclosures, setSigningDisclosures] = useState(false);
 
     const [accountData, setAccountData] = useState({
         externalId: `acct-${Date.now()}`,
@@ -51,8 +60,8 @@ export default function CreateAccountPage() {
                 return;
             }
 
-            // Create account via Passport
-            // Set earn program based on path
+            setCustomer(customers[0]);
+
             let earnProgram = accountData.earnProgram;
             if (selectedPath === 'traditional') {
                 earnProgram = 'TRADITIONAL';
@@ -64,7 +73,6 @@ export default function CreateAccountPage() {
                 accountType: 'MONEY_MARKET'
             });
 
-            // Set earn rates based on program
             let clientEarnRate = 0;
             let earnEnabled = false;
             
@@ -81,16 +89,14 @@ export default function CreateAccountPage() {
             const rateEffectiveFrom = new Date().toISOString().split('T')[0];
             const rateVersion = 'v1.0';
 
-            // Check if master account exists
             const existingAccounts = await base44.entities.PassportAccount.filter({
                 customerExternalId: customers[0].externalId
             });
             
             const masterAccount = existingAccounts.find(acc => acc.isMasterAccount);
-            const isMasterAccount = !masterAccount; // First account becomes master
+            const isMasterAccount = !masterAccount;
             const parentMasterAccountId = masterAccount ? masterAccount.id : null;
 
-            // Update with all details
             await base44.entities.PassportAccount.update(result.data.account.id, {
                 displayName: 'Clearing Account',
                 loanNumber: accountData.loanNumber,
@@ -107,19 +113,33 @@ export default function CreateAccountPage() {
                 finalClosingStatementUrl: accountData.finalClosingStatement,
                 finalHudUrl: accountData.finalHud,
                 jvAgreementUrl: accountData.jvAgreement,
-                complianceGatingPassed: false
+                complianceGatingPassed: false,
+                status: 'PENDING'
             });
 
-            setAccount({ 
+            const accountWithDetails = { 
                 ...result.data.account, 
+                id: result.data.account.id,
                 loanNumber: accountData.loanNumber, 
                 nickname: accountData.nickname,
                 earnProgram,
                 earnEnabled,
                 isMasterAccount,
                 clientEarnRate
+            };
+
+            setAccount(accountWithDetails);
+
+            // Create Closing record
+            const newClosing = await base44.entities.Closing.create({
+                customerId: customers[0].externalId,
+                accountId: accountWithDetails.id,
+                state: 'CA',
+                complianceStatus: 'NOT_RUN'
             });
-            setNeedsDisclosures(true);
+
+            setClosing(newClosing);
+            setStep('hud-upload');
         } catch (error) {
             alert('Error creating account: ' + error.message);
         } finally {
@@ -127,58 +147,130 @@ export default function CreateAccountPage() {
         }
     };
 
-    if (account && needsDisclosures) {
+    const handleHudExtractionComplete = async (extractionData) => {
+        const updatedClosing = await base44.entities.Closing.get(closing.id);
+        setClosing(updatedClosing);
+        setStep('fields-confirmation');
+    };
+
+    const handleFieldsConfirmed = async () => {
+        setStep('disclosures');
+    };
+
+    const handleSignDisclosures = async () => {
+        setSigningDisclosures(true);
+        try {
+            const user = await base44.auth.me();
+
+            await base44.entities.DisclosureSignature.create({
+                customerId: customer.externalId,
+                accountId: account.id,
+                closingId: closing.id,
+                disclosureType: 'PHOCIS',
+                disclosureVersion: 'v1.0',
+                signedAt: new Date().toISOString(),
+                signedBy: user.email
+            });
+
+            await base44.entities.DisclosureSignature.create({
+                customerId: customer.externalId,
+                accountId: account.id,
+                closingId: closing.id,
+                disclosureType: 'PASSPORT',
+                disclosureVersion: 'v1.0',
+                signedAt: new Date().toISOString(),
+                signedBy: user.email
+            });
+
+            await base44.entities.PassportAccount.update(account.id, {
+                phocisDisclosuresSigned: true,
+                phocisDisclosureVersion: 'v1.0',
+                passportDisclosuresSigned: true,
+                passportDisclosureVersion: 'v1.0',
+                disclosuresSignedDate: new Date().toISOString()
+            });
+
+            setStep('compliance');
+            
+            // Auto-run compliance
+            await runCompliance();
+        } catch (error) {
+            alert('Error signing disclosures: ' + error.message);
+        } finally {
+            setSigningDisclosures(false);
+        }
+    };
+
+    const runCompliance = async () => {
+        try {
+            const result = await base44.functions.invoke('runCACompliance', {
+                closingId: closing.id
+            });
+
+            setComplianceResult(result.data);
+
+            const auditRuns = await base44.entities.ClosingAuditRun.filter({
+                closingId: closing.id
+            });
+
+            if (auditRuns.length > 0) {
+                const latestRun = auditRuns[0];
+                const complianceFindings = await base44.entities.ComplianceFinding.filter({
+                    auditRunId: latestRun.id
+                });
+                setFindings(complianceFindings);
+
+                // Update closing and account based on compliance result
+                await base44.entities.Closing.update(closing.id, {
+                    complianceStatus: result.data.status,
+                    latestAuditRunId: latestRun.id
+                });
+
+                if (result.data.status === 'PASS') {
+                    await base44.entities.PassportAccount.update(account.id, {
+                        complianceGatingPassed: true,
+                        status: 'ACTIVE'
+                    });
+                    setStep('complete');
+                } else {
+                    // Stays PENDING, requires admin override
+                    setStep('compliance');
+                }
+            }
+        } catch (error) {
+            alert('Error running compliance: ' + error.message);
+        }
+    };
+
+    if (step === 'complete') {
         return (
             <div className="min-h-screen p-6" style={{ backgroundColor: '#021D12' }}>
                 <div className="max-w-2xl mx-auto">
-                    <Card style={{ backgroundColor: '#021D1240', borderColor: '#31C16B40' }}>
+                    <Card style={{ backgroundColor: '#031F14', borderColor: '#31C16B' }}>
                         <CardHeader>
-                            <CardTitle style={{ color: '#31C16B' }}>
-                                Sign Required Disclosures
+                            <CardTitle style={{ color: '#31C16B' }} className="flex items-center gap-2">
+                                <CheckCircle2 className="w-6 h-6" />
+                                Account Active
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <div className="p-4 rounded" style={{ backgroundColor: '#31C16B20' }}>
-                                <p className="text-sm" style={{ color: '#ADE6C4' }}>
-                                    Before your account becomes active, you must review and sign:
-                                </p>
-                                <ul className="list-disc ml-6 mt-2 text-sm space-y-1" style={{ color: '#ADE6C4' }}>
-                                    <li>PHOCIS Account Disclosures</li>
-                                    <li>Passport Banking Disclosures</li>
-                                </ul>
-                            </div>
-
+                            <Alert style={{ backgroundColor: '#31C16B20', borderColor: '#31C16B' }}>
+                                <AlertDescription style={{ color: '#31C16B' }}>
+                                    Your account has passed compliance and is now ACTIVE. You can now fund and request draws.
+                                </AlertDescription>
+                            </Alert>
                             <div className="p-4 rounded" style={{ backgroundColor: '#021D12' }}>
-                                <div className="space-y-2 text-sm" style={{ color: '#9AA5A0' }}>
-                                    <p><strong style={{ color: '#31C16B' }}>Account Created:</strong></p>
-                                    <p>Nickname: {account.nickname || 'None'}</p>
-                                    <p>Loan Number: {account.loanNumber || 'None'}</p>
-                                    <p>Account Type: {account.isMasterAccount ? 'Master Clearing Account' : 'Clearing Account'}</p>
-                                    <p>Earn Enabled: {account.earnEnabled ? 'Yes' : 'No'}</p>
-                                    {account.earnEnabled && <p>Your Earn Rate: {account.clientEarnRate}%</p>}
-                                </div>
+                                <p className="text-sm" style={{ color: '#9AA5A0' }}>Account Details:</p>
+                                <p style={{ color: '#FFFFFF' }}>{account.nickname || account.loanNumber}</p>
+                                <p style={{ color: '#9AA5A0' }}>Account Number: {account.accountNumber}</p>
                             </div>
-
-                            <div className="space-y-3">
-                                <Button
-                                    className="w-full"
-                                    style={{ backgroundColor: '#31C16B', color: '#021D12' }}
-                                    onClick={() => {
-                                        alert('Disclosure signing flow would open here');
-                                        setNeedsDisclosures(false);
-                                    }}
-                                >
-                                    Review & Sign Disclosures
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    className="w-full"
-                                    style={{ borderColor: '#31C16B40', color: '#9AA5A0' }}
-                                    onClick={() => window.location.href = '/Accounts'}
-                                >
-                                    Sign Later
-                                </Button>
-                            </div>
+                            <Button
+                                onClick={() => window.location.href = '/Accounts'}
+                                className="w-full"
+                                style={{ backgroundColor: '#31C16B', color: '#021D12' }}
+                            >
+                                View Account
+                            </Button>
                         </CardContent>
                     </Card>
                 </div>
@@ -186,7 +278,110 @@ export default function CreateAccountPage() {
         );
     }
 
-    if (!selectedPath) {
+    if (step === 'compliance' && complianceResult) {
+        return (
+            <div className="min-h-screen p-6" style={{ backgroundColor: '#021D12' }}>
+                <div className="max-w-4xl mx-auto space-y-6">
+                    <h1 className="text-3xl font-bold" style={{ color: '#31C16B' }}>
+                        Compliance Review Results
+                    </h1>
+                    <ComplianceResults complianceResult={complianceResult} findings={findings} />
+                    
+                    {complianceResult.status !== 'PASS' && (
+                        <Alert style={{ backgroundColor: '#FFA50020', borderColor: '#FFA500' }}>
+                            <AlertDescription style={{ color: '#FFA500' }}>
+                                Account activation blocked. Admin override required. Contact support for review.
+                            </AlertDescription>
+                        </Alert>
+                    )}
+                </div>
+            </div>
+        );
+    }
+
+    if (step === 'disclosures') {
+        return (
+            <div className="min-h-screen p-6" style={{ backgroundColor: '#021D12' }}>
+                <div className="max-w-2xl mx-auto">
+                    <Card style={{ backgroundColor: '#031F14', borderColor: '#31C16B40' }}>
+                        <CardHeader>
+                            <CardTitle style={{ color: '#31C16B' }}>
+                                Sign Required Disclosures
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <Alert style={{ backgroundColor: '#31C16B20', borderColor: '#31C16B40' }}>
+                                <AlertDescription style={{ color: '#ADE6C4' }}>
+                                    Before running compliance, you must review and sign required disclosures.
+                                </AlertDescription>
+                            </Alert>
+
+                            <div className="p-4 rounded space-y-3" style={{ backgroundColor: '#021D12' }}>
+                                <div className="flex items-center gap-2">
+                                    <CheckCircle2 className="w-5 h-5" style={{ color: '#31C16B' }} />
+                                    <span style={{ color: '#FFFFFF' }}>PHOCIS Account Disclosures v1.0</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <CheckCircle2 className="w-5 h-5" style={{ color: '#31C16B' }} />
+                                    <span style={{ color: '#FFFFFF' }}>Passport Banking Disclosures v1.0</span>
+                                </div>
+                            </div>
+
+                            <Button
+                                onClick={handleSignDisclosures}
+                                disabled={signingDisclosures}
+                                className="w-full"
+                                style={{ backgroundColor: '#31C16B', color: '#021D12' }}
+                            >
+                                {signingDisclosures ? (
+                                    <>
+                                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                        Signing & Running Compliance...
+                                    </>
+                                ) : (
+                                    'I Agree - Sign Disclosures & Run Compliance'
+                                )}
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        );
+    }
+
+    if (step === 'fields-confirmation' && closing) {
+        return (
+            <div className="min-h-screen p-6" style={{ backgroundColor: '#021D12' }}>
+                <div className="max-w-2xl mx-auto">
+                    <h1 className="text-3xl font-bold mb-6" style={{ color: '#31C16B' }}>
+                        Confirm Extracted Fields
+                    </h1>
+                    <RequiredFieldsConfirmation
+                        closing={closing}
+                        onComplete={handleFieldsConfirmed}
+                    />
+                </div>
+            </div>
+        );
+    }
+
+    if (step === 'hud-upload' && closing) {
+        return (
+            <div className="min-h-screen p-6" style={{ backgroundColor: '#021D12' }}>
+                <div className="max-w-2xl mx-auto">
+                    <h1 className="text-3xl font-bold mb-6" style={{ color: '#31C16B' }}>
+                        Upload HUD Document
+                    </h1>
+                    <HudUploadStep
+                        closingId={closing.id}
+                        onComplete={handleHudExtractionComplete}
+                    />
+                </div>
+            </div>
+        );
+    }
+
+    if (step === 'type-selection') {
         return (
             <div className="min-h-screen p-6" style={{ backgroundColor: '#021D12' }}>
                 <div className="max-w-4xl mx-auto">
@@ -201,7 +396,7 @@ export default function CreateAccountPage() {
                         <Card 
                             className="cursor-pointer hover:border-[#31C16B] transition-all"
                             style={{ backgroundColor: '#021D1240', borderColor: '#31C16B40' }}
-                            onClick={() => setSelectedPath('traditional')}
+                            onClick={() => { setSelectedPath('traditional'); setStep('account-details'); }}
                         >
                             <CardHeader>
                                 <CardTitle style={{ color: '#31C16B' }}>Traditional Accounts</CardTitle>
@@ -226,7 +421,7 @@ export default function CreateAccountPage() {
                         <Card 
                             className="cursor-pointer hover:border-[#31C16B] transition-all"
                             style={{ backgroundColor: '#021D1240', borderColor: '#31C16B40' }}
-                            onClick={() => setSelectedPath('interest')}
+                            onClick={() => { setSelectedPath('interest'); setStep('account-details'); }}
                         >
                             <CardHeader>
                                 <CardTitle style={{ color: '#31C16B' }}>Interest Earning</CardTitle>
@@ -266,7 +461,7 @@ export default function CreateAccountPage() {
                 <div className="mb-8">
                     <Button
                         variant="ghost"
-                        onClick={() => setSelectedPath(null)}
+                        onClick={() => setStep('type-selection')}
                         style={{ color: '#9AA5A0', marginBottom: '1rem' }}
                     >
                         ← Back to Account Types
@@ -320,141 +515,19 @@ export default function CreateAccountPage() {
                                 </div>
                             )}
 
-
-
-                            {selectedPath === 'traditional' && (
-                                <div>
-                                    <Label style={{ color: '#ADE6C4' }}>Final HUD *</Label>
-                                    <div className="mt-2">
-                                        <label className="cursor-pointer">
-                                            <div className="border-2 border-dashed rounded-lg p-4 text-center" 
-                                                 style={{ borderColor: '#31C16B40' }}>
-                                                <Upload className="w-8 h-8 mx-auto mb-2" style={{ color: '#31C16B' }} />
-                                                <p className="text-sm" style={{ color: '#ADE6C4' }}>
-                                                    {accountData.finalHud ? 'File uploaded ✓' : 'Click to upload'}
-                                                </p>
-                                            </div>
-                                            <input
-                                                type="file"
-                                                className="hidden"
-                                                onChange={(e) => handleFileUpload(e.target.files[0], 'finalHud')}
-                                                accept=".pdf,.jpg,.jpeg,.png"
-                                            />
-                                        </label>
-                                    </div>
-                                </div>
-                            )}
-
-                            {selectedPath === 'interest' && accountData.earnProgram === 'SIDE_CAR' && (
-                                <div>
-                                    <Label style={{ color: '#ADE6C4' }}>Final Closing Statement *</Label>
-                                    <div className="mt-2">
-                                        <label className="cursor-pointer">
-                                            <div className="border-2 border-dashed rounded-lg p-4 text-center" 
-                                                 style={{ borderColor: '#31C16B40' }}>
-                                                <Upload className="w-8 h-8 mx-auto mb-2" style={{ color: '#31C16B' }} />
-                                                <p className="text-sm" style={{ color: '#ADE6C4' }}>
-                                                    {accountData.finalClosingStatement ? 'File uploaded ✓' : 'Click to upload'}
-                                                </p>
-                                            </div>
-                                            <input
-                                                type="file"
-                                                className="hidden"
-                                                onChange={(e) => handleFileUpload(e.target.files[0], 'finalClosingStatement')}
-                                                accept=".pdf,.jpg,.jpeg,.png"
-                                            />
-                                        </label>
-                                    </div>
-                                </div>
-                            )}
-
-                            {requiresHudAndJv && (
-                                <>
-                                    <div>
-                                        <Label style={{ color: '#ADE6C4' }}>Final Closing Statement *</Label>
-                                        <div className="mt-2">
-                                            <label className="cursor-pointer">
-                                                <div className="border-2 border-dashed rounded-lg p-4 text-center" 
-                                                     style={{ borderColor: '#31C16B40' }}>
-                                                    <Upload className="w-8 h-8 mx-auto mb-2" style={{ color: '#31C16B' }} />
-                                                    <p className="text-sm" style={{ color: '#ADE6C4' }}>
-                                                        {accountData.finalClosingStatement ? 'File uploaded ✓' : 'Click to upload'}
-                                                    </p>
-                                                </div>
-                                                <input
-                                                    type="file"
-                                                    className="hidden"
-                                                    onChange={(e) => handleFileUpload(e.target.files[0], 'finalClosingStatement')}
-                                                    accept=".pdf,.jpg,.jpeg,.png"
-                                                />
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <Label style={{ color: '#ADE6C4' }}>Final HUD *</Label>
-                                        <div className="mt-2">
-                                            <label className="cursor-pointer">
-                                                <div className="border-2 border-dashed rounded-lg p-4 text-center" 
-                                                     style={{ borderColor: '#31C16B40' }}>
-                                                    <Upload className="w-8 h-8 mx-auto mb-2" style={{ color: '#31C16B' }} />
-                                                    <p className="text-sm" style={{ color: '#ADE6C4' }}>
-                                                        {accountData.finalHud ? 'File uploaded ✓' : 'Click to upload'}
-                                                    </p>
-                                                </div>
-                                                <input
-                                                    type="file"
-                                                    className="hidden"
-                                                    onChange={(e) => handleFileUpload(e.target.files[0], 'finalHud')}
-                                                    accept=".pdf,.jpg,.jpeg,.png"
-                                                />
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <Label style={{ color: '#ADE6C4' }}>JV Agreement *</Label>
-                                        <div className="mt-2">
-                                            <label className="cursor-pointer">
-                                                <div className="border-2 border-dashed rounded-lg p-4 text-center" 
-                                                     style={{ borderColor: '#31C16B40' }}>
-                                                    <Upload className="w-8 h-8 mx-auto mb-2" style={{ color: '#31C16B' }} />
-                                                    <p className="text-sm" style={{ color: '#ADE6C4' }}>
-                                                        {accountData.jvAgreement ? 'File uploaded ✓' : 'Click to upload'}
-                                                    </p>
-                                                </div>
-                                                <input
-                                                    type="file"
-                                                    className="hidden"
-                                                    onChange={(e) => handleFileUpload(e.target.files[0], 'jvAgreement')}
-                                                    accept=".pdf,.jpg,.jpeg,.png"
-                                                />
-                                            </label>
-                                        </div>
-                                    </div>
-                                </>
-                            )}
-
-                            <div className="p-3 rounded" style={{ backgroundColor: '#9AA5A020' }}>
-                                <p className="text-sm" style={{ color: '#9AA5A0' }}>
-                                    All accounts are FDIC-insured Clearing Accounts. Funds are never commingled between accounts.
-                                </p>
-                            </div>
+                            <Alert style={{ backgroundColor: '#31C16B20', borderColor: '#31C16B40' }}>
+                                <AlertDescription style={{ color: '#ADE6C4' }}>
+                                    After creating the account, you'll upload compliance documents and run automated compliance checks before activation.
+                                </AlertDescription>
+                            </Alert>
 
                             <Button
                                 type="submit"
-                                disabled={
-                                   loading || 
-                                   uploadingDocs || 
-                                   (selectedPath === 'interest' && !accountData.earnProgram) ||
-                                   (selectedPath === 'traditional' && !accountData.finalHud) ||
-                                   (selectedPath === 'interest' && accountData.earnProgram === 'SIDE_CAR' && !accountData.finalClosingStatement) ||
-                                   (requiresHudAndJv && (!accountData.finalClosingStatement || !accountData.finalHud || !accountData.jvAgreement))
-                                }
+                                disabled={loading || (selectedPath === 'interest' && !accountData.earnProgram)}
                                 className="w-full"
                                 style={{ backgroundColor: '#31C16B', color: '#021D12' }}
                             >
-                                {loading ? 'Creating Account...' : 'Create Account'}
+                                {loading ? 'Creating Account...' : 'Create Account & Begin Compliance'}
                             </Button>
                         </form>
                     </CardContent>
