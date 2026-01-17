@@ -243,6 +243,79 @@ Deno.serve(async (req) => {
             metadata: { isDemo: true }
         });
 
+        // Create demo monthly statements for both sub-accounts
+        const statements = [];
+        
+        // December 2025 statements
+        const stmt1Dec = await base44.asServiceRole.entities.MonthlyStatement.create({
+            passportAccountId: subAccount1.id,
+            statementPeriod: 'December 2025',
+            startDate: '2025-12-01',
+            endDate: '2025-12-31',
+            openingBalance: 450000,
+            closingBalance: 500000,
+            totalDebits: 0,
+            totalCredits: 50000,
+            earningsCredit: 1125,
+            transactionCount: 1,
+            status: 'READY',
+            generatedDate: new Date('2025-12-31').toISOString(),
+            metadata: { isDemo: true }
+        });
+        statements.push(stmt1Dec);
+
+        const stmt2Dec = await base44.asServiceRole.entities.MonthlyStatement.create({
+            passportAccountId: subAccount2.id,
+            statementPeriod: 'December 2025',
+            startDate: '2025-12-01',
+            endDate: '2025-12-31',
+            openingBalance: 700000,
+            closingBalance: 750000,
+            totalDebits: 0,
+            totalCredits: 50000,
+            earningsCredit: 5250,
+            transactionCount: 1,
+            status: 'READY',
+            generatedDate: new Date('2025-12-31').toISOString(),
+            metadata: { isDemo: true }
+        });
+        statements.push(stmt2Dec);
+
+        // January 2026 statements
+        const stmt1Jan = await base44.asServiceRole.entities.MonthlyStatement.create({
+            passportAccountId: subAccount1.id,
+            statementPeriod: 'January 2026',
+            startDate: '2026-01-01',
+            endDate: '2026-01-31',
+            openingBalance: 500000,
+            closingBalance: 501250,
+            totalDebits: 50000,
+            totalCredits: 51250,
+            earningsCredit: 1250,
+            transactionCount: 3,
+            status: 'READY',
+            generatedDate: new Date('2026-01-31').toISOString(),
+            metadata: { isDemo: true }
+        });
+        statements.push(stmt1Jan);
+
+        const stmt2Jan = await base44.asServiceRole.entities.MonthlyStatement.create({
+            passportAccountId: subAccount2.id,
+            statementPeriod: 'January 2026',
+            startDate: '2026-01-01',
+            endDate: '2026-01-31',
+            openingBalance: 750000,
+            closingBalance: 755625,
+            totalDebits: 0,
+            totalCredits: 5625,
+            earningsCredit: 5625,
+            transactionCount: 1,
+            status: 'READY',
+            generatedDate: new Date('2026-01-31').toISOString(),
+            metadata: { isDemo: true }
+        });
+        statements.push(stmt2Jan);
+
         // Create onboarding progress
         await base44.asServiceRole.entities.OnboardingProgress.create({
             customerId: customer.externalId,
@@ -287,7 +360,8 @@ Deno.serve(async (req) => {
                 stats: {
                     transactions: transactions.length,
                     drawRequests: 2,
-                    apyEarnings: 2
+                    apyEarnings: 2,
+                    statements: statements.length
                 }
             }
         });

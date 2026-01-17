@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { LayoutDashboard, Briefcase, FileText, Wallet, ArrowLeftRight, AlertCircle, DollarSign, LogOut, MessageSquare, Bell } from 'lucide-react';
+import { LayoutDashboard, Briefcase, FileText, Wallet, ArrowLeftRight, AlertCircle, DollarSign, LogOut, MessageSquare, Bell, Settings } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
@@ -67,6 +67,8 @@ export default function Layout({ children, currentPageName }) {
         { name: 'Exceptions', icon: AlertCircle, page: 'Exceptions', visible: true },
         { name: 'Integrations', icon: Briefcase, page: 'Integrations', visible: true },
         { name: 'Revenue', icon: DollarSign, page: 'AdminRevenue', visible: hasRevenueAccess },
+        { name: 'CEO Console', icon: LayoutDashboard, page: 'CEOAdmin', visible: isAdmin },
+        { name: 'Demo Setup', icon: Settings, page: 'DemoSetup', visible: isAdmin },
         { name: 'User Management', icon: LayoutDashboard, page: 'UserManagement', visible: isAdmin },
         { name: 'Compliance Test', icon: FileText, page: 'ComplianceTest', visible: isAdmin }
     ].filter(item => item.visible);
