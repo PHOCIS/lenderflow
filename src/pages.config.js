@@ -13,6 +13,7 @@ import Transactions from './pages/Transactions';
 import UserManagement from './pages/UserManagement';
 import ComplianceTest from './pages/ComplianceTest';
 import Integrations from './pages/Integrations';
+import EncompassIntegration from './pages/EncompassIntegration';
 import __Layout from './Layout.jsx';
 
 
@@ -32,6 +33,7 @@ export const PAGES = {
     "UserManagement": UserManagement,
     "ComplianceTest": ComplianceTest,
     "Integrations": Integrations,
+    "EncompassIntegration": EncompassIntegration,
 }
 
 export const pagesConfig = {
