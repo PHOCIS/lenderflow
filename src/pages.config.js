@@ -15,6 +15,7 @@ import Testing from './pages/Testing';
 import Transactions from './pages/Transactions';
 import UserManagement from './pages/UserManagement';
 import CEOAdmin from './pages/CEOAdmin';
+import DemoSetup from './pages/DemoSetup';
 import __Layout from './Layout.jsx';
 
 
@@ -36,6 +37,7 @@ export const PAGES = {
     "Transactions": Transactions,
     "UserManagement": UserManagement,
     "CEOAdmin": CEOAdmin,
+    "DemoSetup": DemoSetup,
 }
 
 export const pagesConfig = {
