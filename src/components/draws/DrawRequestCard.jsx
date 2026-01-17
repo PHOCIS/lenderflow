@@ -104,7 +104,24 @@ export default function DrawRequestCard({ drawRequest, onUpdateStatus, onExecute
     };
 
     const handleExecute = () => {
-        if (confirm(`Execute payment of $${drawRequest.approvedAmount || drawRequest.requestedAmount}?`)) {
+        const amount = drawRequest.approvedAmount || drawRequest.requestedAmount;
+        
+        // Wire dual-confirm
+        if (drawRequest.paymentMethod === 'WIRE') {
+            const confirmAmount = prompt(`WIRE CONFIRMATION REQUIRED\n\nPlease re-enter the exact amount to confirm:\n\nAmount: $${amount}`);
+            if (!confirmAmount || parseFloat(confirmAmount) !== amount) {
+                alert('Amount confirmation failed. Wire transfer cancelled.');
+                return;
+            }
+            
+            const confirmLast4 = prompt(`Wire confirmation step 2:\n\nPlease enter the last 4 digits of the destination account to proceed.`);
+            if (!confirmLast4 || confirmLast4.length !== 4) {
+                alert('Destination account confirmation failed. Wire transfer cancelled.');
+                return;
+            }
+        }
+        
+        if (confirm(`Execute payment of $${amount}?`)) {
             onExecutePayment(drawRequest.id);
         }
     };

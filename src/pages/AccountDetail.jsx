@@ -36,32 +36,63 @@ export default function AccountDetailPage() {
     });
 
     const createDrawMutation = useMutation({
-        mutationFn: (drawData) => base44.entities.DrawRequest.create(drawData),
+        mutationFn: async (drawData) => {
+            const draw = await base44.entities.DrawRequest.create(drawData);
+            
+            // Lock account during draw processing
+            await base44.entities.PassportAccount.update(account.id, {
+                locked: true,
+                lockedReason: `Draw ${drawData.drawNumber} pending approval`
+            });
+            
+            return draw;
+        },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['drawRequests'] });
+            queryClient.invalidateQueries({ queryKey: ['account'] });
             setShowDrawForm(false);
         }
     });
 
     const updateDrawStatusMutation = useMutation({
-        mutationFn: ({ id, status, approvedAmount, reason }) => 
-            base44.entities.DrawRequest.update(id, {
+        mutationFn: async ({ id, status, approvedAmount, reason }) => {
+            await base44.entities.DrawRequest.update(id, {
                 status,
                 approvedAmount,
                 approvalReason: reason,
                 reviewedDate: new Date().toISOString(),
                 approvedDate: status === 'APPROVED' ? new Date().toISOString() : undefined
-            }),
+            });
+            
+            // Unlock account if rejected
+            if (status === 'REJECTED') {
+                await base44.entities.PassportAccount.update(account.id, {
+                    locked: false,
+                    lockedReason: null
+                });
+            }
+        },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['drawRequests'] });
+            queryClient.invalidateQueries({ queryKey: ['account'] });
         }
     });
 
     const executePaymentMutation = useMutation({
-        mutationFn: (drawRequestId) => 
-            base44.functions.invoke('executeDrawPayment', { drawRequestId }),
+        mutationFn: async (drawRequestId) => {
+            const result = await base44.functions.invoke('executeDrawPayment', { drawRequestId });
+            
+            // Unlock account after payment execution
+            await base44.entities.PassportAccount.update(account.id, {
+                locked: false,
+                lockedReason: null
+            });
+            
+            return result;
+        },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['drawRequests'] });
+            queryClient.invalidateQueries({ queryKey: ['account'] });
         }
     });
 
@@ -141,14 +172,30 @@ export default function AccountDetailPage() {
                             <h2 className="text-2xl font-bold" style={{ color: '#31C16B' }}>Draw Requests</h2>
                             <Button
                                 onClick={() => setShowDrawForm(!showDrawForm)}
-                                style={{ backgroundColor: '#31C16B', color: '#021D12' }}
+                                disabled={account.locked}
+                                style={{ 
+                                    backgroundColor: account.locked ? '#666' : '#31C16B', 
+                                    color: '#021D12',
+                                    cursor: account.locked ? 'not-allowed' : 'pointer'
+                                }}
                             >
                                 <DollarSign className="w-4 h-4 mr-2" />
-                                Request Draw
+                                {account.locked ? 'Account Locked' : 'Request Draw'}
                             </Button>
                         </div>
 
-                        {showDrawForm && account && (
+                        {account.locked && (
+                            <div className="mb-6 p-4 rounded" style={{ backgroundColor: '#FFA50020', borderColor: '#FFA500', border: '1px solid' }}>
+                                <p style={{ color: '#FFA500' }} className="font-semibold">
+                                    ⚠️ Account Locked: {account.lockedReason}
+                                </p>
+                                <p style={{ color: '#FFA500' }} className="text-sm mt-1">
+                                    No new draws can be requested while an active draw is processing.
+                                </p>
+                            </div>
+                        )}
+
+                        {showDrawForm && account && !account.locked && (
                             <div className="mb-6">
                                 <DrawRequestForm
                                     account={account}
