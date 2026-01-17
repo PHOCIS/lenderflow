@@ -12,6 +12,7 @@ import Testing from './pages/Testing';
 import Transactions from './pages/Transactions';
 import UserManagement from './pages/UserManagement';
 import ComplianceTest from './pages/ComplianceTest';
+import Integrations from './pages/Integrations';
 import __Layout from './Layout.jsx';
 
 
@@ -30,6 +31,7 @@ export const PAGES = {
     "Transactions": Transactions,
     "UserManagement": UserManagement,
     "ComplianceTest": ComplianceTest,
+    "Integrations": Integrations,
 }
 
 export const pagesConfig = {

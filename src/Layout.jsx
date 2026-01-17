@@ -65,6 +65,7 @@ export default function Layout({ children, currentPageName }) {
         { name: 'Messages', icon: MessageSquare, page: 'Messages', badge: unreadCount, visible: true },
         { name: 'Transactions', icon: ArrowLeftRight, page: 'Transactions', visible: true },
         { name: 'Exceptions', icon: AlertCircle, page: 'Exceptions', visible: true },
+        { name: 'Integrations', icon: Briefcase, page: 'Integrations', visible: true },
         { name: 'Revenue', icon: DollarSign, page: 'AdminRevenue', visible: hasRevenueAccess },
         { name: 'User Management', icon: LayoutDashboard, page: 'UserManagement', visible: isAdmin },
         { name: 'Compliance Test', icon: FileText, page: 'ComplianceTest', visible: isAdmin }
