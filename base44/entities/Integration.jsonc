@@ -1,0 +1,63 @@
+{
+  "name": "Integration",
+  "type": "object",
+  "properties": {
+    "customerId": {
+      "type": "string",
+      "description": "Customer who owns this integration"
+    },
+    "integrationType": {
+      "type": "string",
+      "enum": [
+        "QUICKBOOKS",
+        "XERO",
+        "SALESFORCE",
+        "HUBSPOT"
+      ],
+      "description": "Type of integration"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "CONNECTED",
+        "DISCONNECTED",
+        "ERROR",
+        "PENDING"
+      ],
+      "default": "PENDING",
+      "description": "Connection status"
+    },
+    "lastSyncAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last successful sync timestamp"
+    },
+    "syncFrequency": {
+      "type": "string",
+      "enum": [
+        "MANUAL",
+        "DAILY",
+        "WEEKLY",
+        "REAL_TIME"
+      ],
+      "default": "DAILY",
+      "description": "How often to sync"
+    },
+    "syncSettings": {
+      "type": "object",
+      "description": "Integration-specific settings (e.g., which data to sync)"
+    },
+    "errorMessage": {
+      "type": "string",
+      "description": "Last error message if status is ERROR"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Integration-specific metadata (company name, etc.)"
+    }
+  },
+  "required": [
+    "customerId",
+    "integrationType"
+  ]
+}

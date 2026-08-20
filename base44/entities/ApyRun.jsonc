@@ -1,0 +1,83 @@
+{
+  "name": "ApyRun",
+  "type": "object",
+  "properties": {
+    "periodStart": {
+      "type": "string",
+      "format": "date",
+      "description": "Start of earnings period"
+    },
+    "periodEnd": {
+      "type": "string",
+      "format": "date",
+      "description": "End of earnings period"
+    },
+    "periodLabel": {
+      "type": "string",
+      "description": "e.g., 'January 2026'"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "CALCULATING",
+        "CALCULATED",
+        "POSTING",
+        "POSTED",
+        "LOCKED",
+        "FAILED"
+      ],
+      "default": "CALCULATING",
+      "description": "Current status of this run"
+    },
+    "totalGrossEarnings": {
+      "type": "number",
+      "description": "Total gross yield from bank for period"
+    },
+    "totalClientCredits": {
+      "type": "number",
+      "description": "Total credits to all clients"
+    },
+    "totalNetRetained": {
+      "type": "number",
+      "description": "Total PHOCIS retention"
+    },
+    "accountsProcessed": {
+      "type": "number",
+      "description": "Number of accounts included in run"
+    },
+    "executedBy": {
+      "type": "string",
+      "description": "User or system that initiated run"
+    },
+    "executedDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "lockedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When run was locked (immutable after this)"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "description": "Ensures single run per period"
+    },
+    "errorDetails": {
+      "type": "string",
+      "description": "Error message if status is FAILED"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS"
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "periodStart",
+    "periodEnd",
+    "periodLabel",
+    "idempotencyKey"
+  ]
+}

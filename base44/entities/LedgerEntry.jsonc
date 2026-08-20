@@ -1,0 +1,58 @@
+{
+  "name": "LedgerEntry",
+  "type": "object",
+  "properties": {
+    "transactionId": {
+      "type": "string",
+      "description": "Links to Transaction.id"
+    },
+    "passportAccountId": {
+      "type": "string",
+      "description": "Account affected"
+    },
+    "entryType": {
+      "type": "string",
+      "enum": [
+        "DEBIT",
+        "CREDIT"
+      ],
+      "description": "Debit or Credit"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "balanceAfter": {
+      "type": "number",
+      "description": "Account balance after this entry"
+    },
+    "description": {
+      "type": "string"
+    },
+    "entryDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "PASSPORT_WEBHOOK",
+        "MANUAL_ADJUSTMENT",
+        "RECONCILIATION"
+      ],
+      "default": "PASSPORT_WEBHOOK"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS"
+    }
+  },
+  "required": [
+    "transactionId",
+    "passportAccountId",
+    "entryType",
+    "amount"
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "name": "PassportAccount",
+  "type": "object",
+  "properties": {
+    "externalId": {
+      "type": "string",
+      "description": "PHOCIS primary key"
+    },
+    "passportId": {
+      "type": "string",
+      "description": "Passport API account ID (reference)"
+    },
+    "customerPassportId": {
+      "type": "string",
+      "description": "Link to PassportCustomer.passportId"
+    },
+    "customerExternalId": {
+      "type": "string",
+      "description": "Link to PassportCustomer.externalId"
+    },
+    "accountNumber": {
+      "type": "string",
+      "description": "Passport account number"
+    },
+    "routingNumber": {
+      "type": "string",
+      "description": "Routing number for transfers"
+    },
+    "accountType": {
+      "type": "string",
+      "enum": [
+        "CHECKING",
+        "SAVINGS",
+        "MONEY_MARKET"
+      ],
+      "default": "MONEY_MARKET",
+      "description": "Backend account type (internal only)"
+    },
+    "displayName": {
+      "type": "string",
+      "default": "Clearing Account",
+      "description": "Always 'Clearing Account' in client UI"
+    },
+    "isMasterAccount": {
+      "type": "boolean",
+      "default": false,
+      "description": "Exactly one master per customer - receives all earnings credits"
+    },
+    "parentMasterAccountId": {
+      "type": "string",
+      "description": "Links subaccounts to their master account"
+    },
+    "earnEnabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether client earns revenue share"
+    },
+    "earnProgram": {
+      "type": "string",
+      "enum": [
+        "TRADITIONAL",
+        "STANDARD",
+        "SIDE_CAR"
+      ],
+      "description": "TRADITIONAL=0%, STANDARD=1% HUD+JV, SIDE_CAR=3% no HUD"
+    },
+    "clientEarnRate": {
+      "type": "number",
+      "description": "Interest credit rate shown to lender (0%, 1%, or 3%)"
+    },
+    "phocisGrossYieldRate": {
+      "type": "number",
+      "default": 3.0,
+      "description": "Gross yield PHOCIS receives from bank (internal only)"
+    },
+    "netYieldRate": {
+      "type": "number",
+      "description": "Net yield PHOCIS retains (gross - client)"
+    },
+    "rateEffectiveFrom": {
+      "type": "string",
+      "format": "date",
+      "description": "When current rate became effective"
+    },
+    "rateVersion": {
+      "type": "string",
+      "description": "Version identifier for rate changes"
+    },
+    "yieldSharePolicyId": {
+      "type": "string",
+      "description": "Internal reference to yield share policy"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "ACTIVE",
+        "FROZEN",
+        "CLOSED",
+        "ON_HOLD"
+      ],
+      "default": "PENDING"
+    },
+    "balance": {
+      "type": "number",
+      "description": "Current account balance"
+    },
+    "availableBalance": {
+      "type": "number",
+      "description": "Available balance for withdrawals"
+    },
+    "currency": {
+      "type": "string",
+      "default": "USD"
+    },
+    "fdicInsured": {
+      "type": "boolean",
+      "default": true,
+      "description": "FDIC passthrough insurance eligible"
+    },
+    "lastBalanceSync": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "loanNumber": {
+      "type": "string",
+      "description": "Loan number for this account"
+    },
+    "nickname": {
+      "type": "string",
+      "description": "Account nickname (property address or shorthand)"
+    },
+    "finalClosingStatementUrl": {
+      "type": "string",
+      "description": "Uploaded Final Closing Statement"
+    },
+    "expectedDepositAmount": {
+      "type": "number",
+      "description": "Expected deposit amount from closing statement"
+    },
+    "finalHudUrl": {
+      "type": "string",
+      "description": "Final HUD document (required for STANDARD, not for SIDE_CAR)"
+    },
+    "jvAgreementUrl": {
+      "type": "string",
+      "description": "JV Agreement document (required for STANDARD)"
+    },
+    "phocisDisclosuresSigned": {
+      "type": "boolean",
+      "default": false,
+      "description": "PHOCIS disclosures signed"
+    },
+    "phocisDisclosureVersion": {
+      "type": "string",
+      "description": "Version of PHOCIS disclosures signed"
+    },
+    "passportDisclosuresSigned": {
+      "type": "boolean",
+      "default": false,
+      "description": "Passport disclosures signed"
+    },
+    "passportDisclosureVersion": {
+      "type": "string",
+      "description": "Version of Passport disclosures signed"
+    },
+    "disclosuresSignedDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "complianceGatingPassed": {
+      "type": "boolean",
+      "default": false,
+      "description": "All docs + disclosures complete"
+    },
+    "locked": {
+      "type": "boolean",
+      "default": false,
+      "description": "Account locked during active draw processing"
+    },
+    "lockedReason": {
+      "type": "string",
+      "description": "Reason account is locked (e.g., 'Draw #105 pending approval')"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS",
+      "description": "Data retention policy class"
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "externalId",
+    "customerExternalId"
+  ]
+}

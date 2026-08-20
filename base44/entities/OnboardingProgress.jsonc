@@ -1,0 +1,46 @@
+{
+  "name": "OnboardingProgress",
+  "type": "object",
+  "properties": {
+    "customerId": {
+      "type": "string",
+      "description": "Customer being onboarded"
+    },
+    "currentStep": {
+      "type": "number",
+      "default": 1,
+      "description": "Current onboarding step (1-5)"
+    },
+    "completedSteps": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "default": [],
+      "description": "Array of completed step numbers"
+    },
+    "masterAccountCreated": {
+      "type": "boolean",
+      "default": false
+    },
+    "earningSetupComplete": {
+      "type": "boolean",
+      "default": false
+    },
+    "complianceDocsUploaded": {
+      "type": "boolean",
+      "default": false
+    },
+    "onboardingComplete": {
+      "type": "boolean",
+      "default": false
+    },
+    "completedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "customerId"
+  ]
+}

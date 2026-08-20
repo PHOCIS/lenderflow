@@ -1,0 +1,95 @@
+{
+  "name": "Exception",
+  "type": "object",
+  "properties": {
+    "exceptionType": {
+      "type": "string",
+      "enum": [
+        "TRANSACTION_FAILED",
+        "TRANSACTION_RETURNED",
+        "CHARGEBACK_RECEIVED",
+        "RECONCILIATION_MISMATCH",
+        "DUPLICATE_PAYMENT",
+        "WEBHOOK_PROCESSING_ERROR",
+        "INSUFFICIENT_FUNDS"
+      ],
+      "description": "Type of exception"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "CRITICAL"
+      ],
+      "default": "MEDIUM",
+      "description": "Exception severity"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "OPEN",
+        "IN_REVIEW",
+        "RESOLVED",
+        "CLOSED"
+      ],
+      "default": "OPEN",
+      "description": "Exception status"
+    },
+    "entityType": {
+      "type": "string",
+      "description": "Type of affected entity"
+    },
+    "entityId": {
+      "type": "string",
+      "description": "ID of affected entity"
+    },
+    "transactionId": {
+      "type": "string",
+      "description": "Related transaction ID"
+    },
+    "drawRequestId": {
+      "type": "string",
+      "description": "Related draw request ID"
+    },
+    "title": {
+      "type": "string",
+      "description": "Short exception title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed exception description"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Amount involved in exception"
+    },
+    "returnReason": {
+      "type": "string",
+      "description": "Return/failure reason from Passport"
+    },
+    "resolvedBy": {
+      "type": "string",
+      "description": "User who resolved the exception"
+    },
+    "resolvedDate": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When exception was resolved"
+    },
+    "resolution": {
+      "type": "string",
+      "description": "Resolution notes"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional exception context"
+    }
+  },
+  "required": [
+    "exceptionType",
+    "entityType",
+    "title"
+  ]
+}

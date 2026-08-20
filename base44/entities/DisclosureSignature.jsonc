@@ -1,0 +1,66 @@
+{
+  "name": "DisclosureSignature",
+  "type": "object",
+  "properties": {
+    "customerId": {
+      "type": "string",
+      "description": "Customer ID"
+    },
+    "accountId": {
+      "type": "string",
+      "description": "Account ID"
+    },
+    "closingId": {
+      "type": "string",
+      "description": "Associated closing"
+    },
+    "disclosureType": {
+      "type": "string",
+      "enum": [
+        "PHOCIS",
+        "PASSPORT"
+      ],
+      "description": "Which disclosure was signed"
+    },
+    "disclosureVersion": {
+      "type": "string",
+      "description": "Version identifier"
+    },
+    "signedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "signedBy": {
+      "type": "string",
+      "description": "User who signed"
+    },
+    "ipAddress": {
+      "type": "string",
+      "description": "IP address if available"
+    },
+    "deviceInfo": {
+      "type": "string",
+      "description": "Device info if available"
+    },
+    "invalidatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "If disclosure version bumped or docs replaced"
+    },
+    "invalidationReason": {
+      "type": "string"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS"
+    }
+  },
+  "required": [
+    "customerId",
+    "accountId",
+    "disclosureType",
+    "disclosureVersion",
+    "signedAt",
+    "signedBy"
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "name": "Transaction",
+  "type": "object",
+  "properties": {
+    "externalId": {
+      "type": "string",
+      "description": "Our stable transaction ID"
+    },
+    "passportTransactionId": {
+      "type": "string",
+      "description": "Passport API transaction ID"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "description": "Idempotency key for API calls"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "ACH_COLLECT",
+        "ACH_SEND",
+        "WIRE_SEND",
+        "BOOK_TRANSFER"
+      ],
+      "description": "Transaction type"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string",
+      "default": "USD"
+    },
+    "fromAccountId": {
+      "type": "string",
+      "description": "Source account externalId"
+    },
+    "toAccountId": {
+      "type": "string",
+      "description": "Destination account externalId or external bank ID"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "INITIATED",
+        "PENDING",
+        "PROCESSING",
+        "COMPLETED",
+        "FAILED",
+        "RETURNED",
+        "SETTLED"
+      ],
+      "default": "INITIATED"
+    },
+    "statusReason": {
+      "type": "string"
+    },
+    "requestPayload": {
+      "type": "object",
+      "description": "Full API request sent to Passport"
+    },
+    "responsePayload": {
+      "type": "object",
+      "description": "Full API response from Passport"
+    },
+    "drawRequestId": {
+      "type": "string",
+      "description": "Links to DrawRequest.id if applicable"
+    },
+    "initiatedBy": {
+      "type": "string",
+      "description": "User who initiated transaction"
+    },
+    "settledDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "returnReason": {
+      "type": "string",
+      "description": "Reason if transaction returned"
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "type",
+    "amount",
+    "status"
+  ]
+}

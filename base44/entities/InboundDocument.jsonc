@@ -1,0 +1,76 @@
+{
+  "name": "InboundDocument",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "HUD",
+        "JV",
+        "DRAW_SUPPORT"
+      ],
+      "description": "Document type"
+    },
+    "fileUrl": {
+      "type": "string",
+      "description": "URL to uploaded file"
+    },
+    "storageRef": {
+      "type": "string",
+      "description": "Internal storage reference"
+    },
+    "uploadedBy": {
+      "type": "string",
+      "description": "User who uploaded"
+    },
+    "uploadedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "parsedTextRef": {
+      "type": "string",
+      "description": "Reference to parsed text if used"
+    },
+    "extractionStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "COMPLETE",
+        "FAILED"
+      ],
+      "default": "PENDING"
+    },
+    "extractionErrors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "pageCount": {
+      "type": "number",
+      "description": "Number of pages in document"
+    },
+    "checksum": {
+      "type": "string",
+      "description": "File checksum for integrity"
+    },
+    "closingId": {
+      "type": "string",
+      "description": "Associated closing record"
+    },
+    "drawRequestId": {
+      "type": "string",
+      "description": "Associated draw request if type is DRAW_SUPPORT"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS"
+    }
+  },
+  "required": [
+    "type",
+    "fileUrl",
+    "uploadedBy"
+  ]
+}

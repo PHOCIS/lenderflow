@@ -1,0 +1,37 @@
+{
+  "name": "ComplianceDecisionEvent",
+  "type": "object",
+  "properties": {
+    "outcomeId": {
+      "type": "string",
+      "description": "Links to ComplianceOutcome.id"
+    },
+    "eventType": {
+      "type": "string",
+      "enum": [
+        "BOT_DECISION",
+        "MANUAL_REVIEW",
+        "ADMIN_OVERRIDE",
+        "RETURN_LINKED",
+        "EXCEPTION_LINKED"
+      ],
+      "description": "Type of event"
+    },
+    "eventDetails": {
+      "type": "object",
+      "description": "Event-specific details"
+    },
+    "performedBy": {
+      "type": "string",
+      "description": "User or SYSTEM who triggered event"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional context"
+    }
+  },
+  "required": [
+    "outcomeId",
+    "eventType"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "customRoles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "Revenue Viewer",
+          "Compliance Officer",
+          "Draw Approver",
+          "Account Manager",
+          "Support Specialist"
+        ]
+      },
+      "default": [],
+      "description": "Granular permissions beyond base admin/user role"
+    }
+  },
+  "required": []
+}

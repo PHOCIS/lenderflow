@@ -1,0 +1,89 @@
+{
+  "name": "Closing",
+  "type": "object",
+  "properties": {
+    "customerId": {
+      "type": "string",
+      "description": "Customer external ID"
+    },
+    "accountId": {
+      "type": "string",
+      "description": "Subaccount being created"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "CA"
+      ],
+      "default": "CA",
+      "description": "State for compliance rules"
+    },
+    "hudDocumentId": {
+      "type": "string",
+      "description": "Reference to uploaded HUD document"
+    },
+    "jvDocumentId": {
+      "type": "string",
+      "description": "Reference to uploaded JV document"
+    },
+    "extractedHudFields": {
+      "type": "object",
+      "description": "Extracted HUD fields with confidence and source tracking"
+    },
+    "extractedJvFields": {
+      "type": "object",
+      "description": "Extracted JV fields with confidence and source tracking"
+    },
+    "requiredFieldsConfirmed": {
+      "type": "boolean",
+      "default": false,
+      "description": "User confirmed extracted required fields"
+    },
+    "requiredFieldsConfirmedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When fields were confirmed"
+    },
+    "confirmedBy": {
+      "type": "string",
+      "description": "User who confirmed fields"
+    },
+    "complianceStatus": {
+      "type": "string",
+      "enum": [
+        "NOT_RUN",
+        "PASS",
+        "FAIL",
+        "NEEDS_REVIEW",
+        "OVERRIDDEN"
+      ],
+      "default": "NOT_RUN",
+      "description": "Overall compliance status"
+    },
+    "latestAuditRunId": {
+      "type": "string",
+      "description": "Most recent audit run"
+    },
+    "overrideReason": {
+      "type": "string",
+      "description": "Admin override reason if status is OVERRIDDEN"
+    },
+    "overriddenBy": {
+      "type": "string",
+      "description": "Admin who overrode compliance"
+    },
+    "overriddenAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS"
+    }
+  },
+  "required": [
+    "customerId",
+    "accountId",
+    "state"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "LeaderboardSetting",
+  "type": "object",
+  "properties": {
+    "customerId": {
+      "type": "string",
+      "description": "Customer ID"
+    },
+    "optIn": {
+      "type": "boolean",
+      "default": false,
+      "description": "Opted into public leaderboard"
+    },
+    "displayName": {
+      "type": "string",
+      "description": "Optional public display name"
+    },
+    "showCounts": {
+      "type": "boolean",
+      "default": false,
+      "description": "Show account counts publicly"
+    }
+  },
+  "required": [
+    "customerId"
+  ]
+}

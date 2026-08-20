@@ -1,0 +1,53 @@
+{
+  "name": "WebhookEvent",
+  "type": "object",
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "description": "Unique webhook event ID from Passport"
+    },
+    "eventType": {
+      "type": "string",
+      "description": "Type of webhook event"
+    },
+    "deliveryId": {
+      "type": "string",
+      "description": "SNS delivery ID for deduplication"
+    },
+    "rawPayload": {
+      "type": "object",
+      "description": "Complete webhook payload (immutable)"
+    },
+    "processed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether event has been processed"
+    },
+    "processedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When event was processed"
+    },
+    "processingError": {
+      "type": "string",
+      "description": "Error message if processing failed"
+    },
+    "relatedEntityType": {
+      "type": "string",
+      "description": "Entity affected (Transaction, Account, etc.)"
+    },
+    "relatedEntityId": {
+      "type": "string",
+      "description": "ID of affected entity"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS"
+    }
+  },
+  "required": [
+    "eventId",
+    "eventType",
+    "rawPayload"
+  ]
+}

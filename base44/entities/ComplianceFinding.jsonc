@@ -1,0 +1,57 @@
+{
+  "name": "ComplianceFinding",
+  "type": "object",
+  "properties": {
+    "auditRunId": {
+      "type": "string",
+      "description": "Associated audit run"
+    },
+    "tileName": {
+      "type": "string",
+      "enum": [
+        "AMOUNT_MATCH",
+        "LICENSE_POSTURE",
+        "JV_RISK",
+        "INTEREST_BEARING_REVIEW"
+      ],
+      "description": "Which compliance tile"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "FAIL",
+        "NEEDS_REVIEW"
+      ],
+      "description": "Tile outcome"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Brief rationale (1-2 sentences)"
+    },
+    "evidence": {
+      "type": "object",
+      "description": "Doc refs, page numbers, snippets"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "CRITICAL"
+      ],
+      "description": "Finding severity"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS"
+    }
+  },
+  "required": [
+    "auditRunId",
+    "tileName",
+    "outcome",
+    "reason"
+  ]
+}

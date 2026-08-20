@@ -1,0 +1,95 @@
+{
+  "name": "ApyEarning",
+  "type": "object",
+  "properties": {
+    "apyRunId": {
+      "type": "string",
+      "description": "Links to ApyRun.id"
+    },
+    "passportAccountId": {
+      "type": "string",
+      "description": "Account that earned the yield"
+    },
+    "masterAccountId": {
+      "type": "string",
+      "description": "Master account where earnings were deposited"
+    },
+    "customerExternalId": {
+      "type": "string",
+      "description": "Customer who owns the account"
+    },
+    "periodStart": {
+      "type": "string",
+      "format": "date",
+      "description": "Start of earnings period"
+    },
+    "periodEnd": {
+      "type": "string",
+      "format": "date",
+      "description": "End of earnings period"
+    },
+    "periodLabel": {
+      "type": "string",
+      "description": "e.g., 'January 2026'"
+    },
+    "averageDailyBalance": {
+      "type": "number",
+      "description": "Average balance for the period"
+    },
+    "phocisGrossYieldRate": {
+      "type": "number",
+      "description": "Gross yield rate PHOCIS receives (3.0%)"
+    },
+    "clientEarnRate": {
+      "type": "number",
+      "description": "Client earn rate (0%, 1%, or 3%)"
+    },
+    "netYieldRate": {
+      "type": "number",
+      "description": "Net yield to PHOCIS (gross - client)"
+    },
+    "grossEarnings": {
+      "type": "number",
+      "description": "Total yield earned from bank"
+    },
+    "clientEarnings": {
+      "type": "number",
+      "description": "Amount credited to client"
+    },
+    "netEarnings": {
+      "type": "number",
+      "description": "Amount retained by PHOCIS"
+    },
+    "rateVersion": {
+      "type": "string",
+      "description": "Rate version at time of calculation"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "CALCULATED",
+        "CREDITED",
+        "FAILED"
+      ],
+      "default": "CALCULATED"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "description": "period + accountId for deduplication"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS"
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "apyRunId",
+    "passportAccountId",
+    "periodStart",
+    "periodEnd",
+    "grossEarnings"
+  ]
+}

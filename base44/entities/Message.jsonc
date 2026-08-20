@@ -1,0 +1,43 @@
+{
+  "name": "Message",
+  "type": "object",
+  "properties": {
+    "threadId": {
+      "type": "string",
+      "description": "Links to MessageThread.id"
+    },
+    "senderType": {
+      "type": "string",
+      "enum": [
+        "PHOCIS_ADMIN",
+        "CUSTOMER"
+      ],
+      "description": "Who sent this message"
+    },
+    "senderUserId": {
+      "type": "string",
+      "description": "User ID of sender"
+    },
+    "body": {
+      "type": "string",
+      "description": "Message body (plain text for v1)"
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Attachment URLs"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS"
+    }
+  },
+  "required": [
+    "threadId",
+    "senderType",
+    "senderUserId",
+    "body"
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "name": "PassportCustomer",
+  "type": "object",
+  "properties": {
+    "externalId": {
+      "type": "string",
+      "description": "PHOCIS primary key - stable identifier for idempotency"
+    },
+    "passportId": {
+      "type": "string",
+      "description": "Passport API customer ID (reference only)"
+    },
+    "customerType": {
+      "type": "string",
+      "enum": [
+        "BUSINESS",
+        "INDIVIDUAL",
+        "JOINT_TENANCY"
+      ],
+      "description": "Type of customer"
+    },
+    "legalName": {
+      "type": "string",
+      "description": "Legal name of business or individual"
+    },
+    "firstName": {
+      "type": "string",
+      "description": "First name (for individual customers)"
+    },
+    "lastName": {
+      "type": "string",
+      "description": "Last name (for individual customers)"
+    },
+    "ein": {
+      "type": "string",
+      "description": "Employer Identification Number (for business)"
+    },
+    "doingBusinessAs": {
+      "type": "string",
+      "description": "DBA name"
+    },
+    "email": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "businessCategory": {
+      "type": "string",
+      "enum": [
+        "SOLE_PROPRIETOR",
+        "LLC",
+        "LLP",
+        "SINGLE_MEMBER_LLC",
+        "PARTNERSHIP",
+        "C_CORP",
+        "S_CORP",
+        "GOVERNMENT_ORGANISATION",
+        "NON_PROFIT",
+        "TAX_EXEMPT"
+      ]
+    },
+    "mailingAddress": {
+      "type": "object",
+      "properties": {
+        "addressLine1": {
+          "type": "string"
+        },
+        "addressLine2": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "zip": {
+          "type": "string"
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "ACTIVE",
+        "SUSPENDED",
+        "CLOSED"
+      ],
+      "default": "PENDING"
+    },
+    "cipStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING_VERIFICATION",
+        "VERIFIED",
+        "FAILED",
+        "IGNORED"
+      ],
+      "description": "Customer Identification Program status"
+    },
+    "ofacStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING_VERIFICATION",
+        "VERIFIED",
+        "FAILED",
+        "IGNORED"
+      ],
+      "description": "OFAC screening status"
+    },
+    "cipStatusDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ofacStatusDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "loanNumber": {
+      "type": "string",
+      "description": "Loan number from Encompass"
+    },
+    "propertyAddress": {
+      "type": "string",
+      "description": "Property address from Encompass"
+    },
+    "loanAmount": {
+      "type": "number",
+      "description": "Loan amount from Encompass"
+    },
+    "encompassLoanGuid": {
+      "type": "string",
+      "description": "Encompass loan GUID"
+    },
+    "encompassStatus": {
+      "type": "string",
+      "description": "Loan status from Encompass"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional customer metadata"
+    }
+  },
+  "required": [
+    "externalId",
+    "customerType",
+    "legalName"
+  ]
+}

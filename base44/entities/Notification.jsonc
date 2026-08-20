@@ -1,0 +1,41 @@
+{
+  "name": "Notification",
+  "type": "object",
+  "properties": {
+    "customerId": {
+      "type": "string",
+      "description": "Customer receiving notification"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "NEW_MESSAGE",
+        "ACCOUNT_UPDATE",
+        "DRAW_STATUS",
+        "COMPLIANCE_REQUIRED"
+      ],
+      "description": "Notification type"
+    },
+    "entityRef": {
+      "type": "string",
+      "description": "Reference to related entity ID"
+    },
+    "title": {
+      "type": "string",
+      "description": "Notification title"
+    },
+    "body": {
+      "type": "string",
+      "description": "Notification body"
+    },
+    "readAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "customerId",
+    "type",
+    "title"
+  ]
+}

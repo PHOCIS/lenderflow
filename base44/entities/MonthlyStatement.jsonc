@@ -1,0 +1,68 @@
+{
+  "name": "MonthlyStatement",
+  "type": "object",
+  "properties": {
+    "passportAccountId": {
+      "type": "string",
+      "description": "Account for this statement"
+    },
+    "statementPeriod": {
+      "type": "string",
+      "description": "e.g., January 2026"
+    },
+    "startDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "endDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "openingBalance": {
+      "type": "number"
+    },
+    "closingBalance": {
+      "type": "number"
+    },
+    "totalDebits": {
+      "type": "number"
+    },
+    "totalCredits": {
+      "type": "number"
+    },
+    "earningsCredit": {
+      "type": "number",
+      "description": "APY earnings credited this period"
+    },
+    "transactionCount": {
+      "type": "number"
+    },
+    "pdfUrl": {
+      "type": "string",
+      "description": "URL to generated statement PDF"
+    },
+    "generatedDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "GENERATING",
+        "READY",
+        "FAILED"
+      ],
+      "default": "GENERATING"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS"
+    }
+  },
+  "required": [
+    "passportAccountId",
+    "statementPeriod",
+    "startDate",
+    "endDate"
+  ]
+}

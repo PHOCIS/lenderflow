@@ -1,0 +1,40 @@
+{
+  "name": "MessageThread",
+  "type": "object",
+  "properties": {
+    "customerId": {
+      "type": "string",
+      "description": "Lender customer ID"
+    },
+    "accountId": {
+      "type": "string",
+      "description": "Optional: account-specific thread"
+    },
+    "subject": {
+      "type": "string",
+      "description": "Thread subject"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "OPEN",
+        "CLOSED",
+        "ARCHIVED"
+      ],
+      "default": "OPEN"
+    },
+    "lastMessageAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last message timestamp"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS"
+    }
+  },
+  "required": [
+    "customerId",
+    "subject"
+  ]
+}

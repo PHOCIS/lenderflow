@@ -1,0 +1,61 @@
+{
+  "name": "ClosingAuditRun",
+  "type": "object",
+  "properties": {
+    "closingId": {
+      "type": "string",
+      "description": "Associated closing"
+    },
+    "createdBy": {
+      "type": "string",
+      "description": "User or SYSTEM who triggered run"
+    },
+    "inputSnapshot": {
+      "type": "object",
+      "description": "Required fields + doc refs + account lane at time of run"
+    },
+    "findingsSnapshot": {
+      "type": "object",
+      "description": "All 4 tiles results"
+    },
+    "scoreStatus": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "FAIL",
+        "NEEDS_REVIEW"
+      ],
+      "description": "Overall run status"
+    },
+    "rationaleSummary": {
+      "type": "string",
+      "description": "Short lender-readable summary"
+    },
+    "botVersion": {
+      "type": "string",
+      "description": "Bot version + config version"
+    },
+    "sourceAttribution": {
+      "type": "object",
+      "description": "Map field to doc page/line refs"
+    },
+    "hudExtractionConfidence": {
+      "type": "object",
+      "description": "Map HUD field to confidence score"
+    },
+    "jvExtractionConfidence": {
+      "type": "object",
+      "description": "Map JV field to confidence score"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS"
+    }
+  },
+  "required": [
+    "closingId",
+    "inputSnapshot",
+    "findingsSnapshot",
+    "scoreStatus"
+  ]
+}

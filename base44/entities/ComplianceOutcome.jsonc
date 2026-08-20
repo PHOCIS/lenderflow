@@ -1,0 +1,111 @@
+{
+  "name": "ComplianceOutcome",
+  "type": "object",
+  "properties": {
+    "closingId": {
+      "type": "string",
+      "description": "Associated closing record"
+    },
+    "auditRunId": {
+      "type": "string",
+      "description": "Associated audit run"
+    },
+    "accountId": {
+      "type": "string",
+      "description": "Account being evaluated"
+    },
+    "customerId": {
+      "type": "string",
+      "description": "Customer external ID"
+    },
+    "decisionType": {
+      "type": "string",
+      "enum": [
+        "AUTO_APPROVE",
+        "AUTO_REJECT",
+        "MANUAL_REVIEW",
+        "ADMIN_OVERRIDE"
+      ],
+      "description": "How the decision was made"
+    },
+    "finalOutcome": {
+      "type": "string",
+      "enum": [
+        "APPROVED",
+        "REJECTED",
+        "PENDING"
+      ],
+      "description": "Final decision outcome"
+    },
+    "botRecommendation": {
+      "type": "string",
+      "enum": [
+        "APPROVE",
+        "REJECT",
+        "REVIEW"
+      ],
+      "description": "AI bot's recommendation"
+    },
+    "botConfidence": {
+      "type": "number",
+      "description": "Bot confidence score 0-1"
+    },
+    "overrideReason": {
+      "type": "string",
+      "description": "Reason if admin overrode bot"
+    },
+    "overriddenBy": {
+      "type": "string",
+      "description": "Admin who performed override"
+    },
+    "overriddenAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "flaggedIssues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Issues flagged by compliance bot"
+    },
+    "timeTakenMs": {
+      "type": "number",
+      "description": "Processing time in milliseconds"
+    },
+    "downstreamImpact": {
+      "type": "object",
+      "properties": {
+        "returnsCount": {
+          "type": "number",
+          "default": 0
+        },
+        "exceptionsCount": {
+          "type": "number",
+          "default": 0
+        },
+        "totalReturnAmount": {
+          "type": "number",
+          "default": 0
+        }
+      },
+      "description": "Track downstream issues"
+    },
+    "estimatedCost": {
+      "type": "number",
+      "description": "Estimated operational cost of this decision"
+    },
+    "riskScore": {
+      "type": "number",
+      "description": "Risk score 0-100"
+    }
+  },
+  "required": [
+    "closingId",
+    "accountId",
+    "customerId",
+    "decisionType",
+    "finalOutcome"
+  ]
+}

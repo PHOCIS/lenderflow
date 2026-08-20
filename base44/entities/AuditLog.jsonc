@@ -1,0 +1,76 @@
+{
+  "name": "AuditLog",
+  "type": "object",
+  "properties": {
+    "eventType": {
+      "type": "string",
+      "enum": [
+        "DRAW_SUBMITTED",
+        "DRAW_REVIEWED",
+        "DRAW_APPROVED",
+        "DRAW_REJECTED",
+        "PAYMENT_INITIATED",
+        "PAYMENT_CONFIRMED",
+        "TRANSACTION_RECONCILED",
+        "ACCOUNT_CREATED",
+        "CUSTOMER_CREATED",
+        "WEBHOOK_RECEIVED"
+      ],
+      "description": "Type of audit event"
+    },
+    "entityType": {
+      "type": "string",
+      "enum": [
+        "DrawRequest",
+        "Transaction",
+        "PassportCustomer",
+        "PassportAccount",
+        "Project"
+      ],
+      "description": "Entity affected"
+    },
+    "entityId": {
+      "type": "string",
+      "description": "ID of affected entity"
+    },
+    "userId": {
+      "type": "string",
+      "description": "User who triggered the event"
+    },
+    "userEmail": {
+      "type": "string"
+    },
+    "action": {
+      "type": "string",
+      "description": "Action performed"
+    },
+    "beforeState": {
+      "type": "object",
+      "description": "State before change"
+    },
+    "afterState": {
+      "type": "object",
+      "description": "State after change"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Reason for action"
+    },
+    "ipAddress": {
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional context (API requests, responses, etc.)"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS"
+    }
+  },
+  "required": [
+    "eventType",
+    "entityType",
+    "action"
+  ]
+}

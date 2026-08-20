@@ -1,0 +1,78 @@
+{
+  "name": "ExternalBankAccount",
+  "type": "object",
+  "properties": {
+    "externalId": {
+      "type": "string",
+      "description": "Our stable external bank ID"
+    },
+    "passportExternalAccountId": {
+      "type": "string",
+      "description": "Passport API external account ID"
+    },
+    "customerExternalId": {
+      "type": "string",
+      "description": "Links to PassportCustomer.externalId"
+    },
+    "accountNickname": {
+      "type": "string",
+      "description": "Friendly name for the account"
+    },
+    "accountType": {
+      "type": "string",
+      "enum": [
+        "CHECKING",
+        "SAVINGS"
+      ],
+      "default": "CHECKING"
+    },
+    "accountNumber": {
+      "type": "string",
+      "description": "Last 4 digits only for display"
+    },
+    "routingNumber": {
+      "type": "string"
+    },
+    "bankName": {
+      "type": "string"
+    },
+    "accountHolderName": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PENDING_VERIFICATION",
+        "VERIFIED",
+        "FAILED",
+        "INACTIVE"
+      ],
+      "default": "PENDING_VERIFICATION"
+    },
+    "verificationMethod": {
+      "type": "string",
+      "enum": [
+        "MICRO_DEPOSITS",
+        "INSTANT",
+        "MANUAL"
+      ],
+      "description": "How the account was verified"
+    },
+    "usageType": {
+      "type": "string",
+      "enum": [
+        "FUNDING_SOURCE",
+        "DISBURSEMENT_TARGET",
+        "BOTH"
+      ],
+      "default": "BOTH"
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "customerExternalId",
+    "accountType"
+  ]
+}

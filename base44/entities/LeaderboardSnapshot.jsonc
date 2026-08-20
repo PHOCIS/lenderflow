@@ -1,0 +1,38 @@
+{
+  "name": "LeaderboardSnapshot",
+  "type": "object",
+  "properties": {
+    "period": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "weekly"
+      ],
+      "description": "Snapshot period"
+    },
+    "periodDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Snapshot date"
+    },
+    "totalLenders": {
+      "type": "number",
+      "description": "Total lenders in platform"
+    },
+    "totalAccounts": {
+      "type": "number",
+      "description": "Total accounts opened"
+    },
+    "rankedRows": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Top rankings (anonymized or opt-in)"
+    }
+  },
+  "required": [
+    "period",
+    "periodDate"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "name": "ApyCreditTransaction",
+  "type": "object",
+  "properties": {
+    "apyRunId": {
+      "type": "string",
+      "description": "Links to ApyRun.id"
+    },
+    "customerExternalId": {
+      "type": "string",
+      "description": "Customer receiving credit"
+    },
+    "masterAccountId": {
+      "type": "string",
+      "description": "Master account receiving credit"
+    },
+    "totalCreditAmount": {
+      "type": "number",
+      "description": "Total credit amount for this customer"
+    },
+    "transactionId": {
+      "type": "string",
+      "description": "Links to Transaction.id (book transfer)"
+    },
+    "passportTransactionId": {
+      "type": "string",
+      "description": "Passport API transaction ID"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "POSTED",
+        "FAILED"
+      ],
+      "default": "PENDING"
+    },
+    "postedDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "description": "Prevents duplicate credits"
+    },
+    "retentionClass": {
+      "type": "string",
+      "default": "SEVEN_YEARS"
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "apyRunId",
+    "customerExternalId",
+    "masterAccountId",
+    "totalCreditAmount"
+  ]
+}

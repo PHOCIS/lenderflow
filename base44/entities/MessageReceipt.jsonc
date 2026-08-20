@@ -1,0 +1,30 @@
+{
+  "name": "MessageReceipt",
+  "type": "object",
+  "properties": {
+    "messageId": {
+      "type": "string",
+      "description": "Links to Message.id"
+    },
+    "customerId": {
+      "type": "string",
+      "description": "Customer who received message"
+    },
+    "deliveredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "readAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "pinned": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "messageId",
+    "customerId"
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "name": "DrawRequest",
+  "type": "object",
+  "properties": {
+    "drawNumber": {
+      "type": "string",
+      "description": "Draw identifier (e.g., Draw #103)"
+    },
+    "passportAccountId": {
+      "type": "string",
+      "description": "Links to PassportAccount.id"
+    },
+    "requestedAmount": {
+      "type": "number",
+      "description": "Amount requested"
+    },
+    "approvedAmount": {
+      "type": "number",
+      "description": "Amount approved (may differ from requested)"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "SUBMITTED",
+        "UNDER_REVIEW",
+        "APPROVED",
+        "PAID",
+        "PENDING_SETTLEMENT",
+        "FAILED",
+        "RETURNED",
+        "REJECTED"
+      ],
+      "default": "SUBMITTED"
+    },
+    "submittedBy": {
+      "type": "string",
+      "description": "User who submitted the draw"
+    },
+    "submittedDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reviewedBy": {
+      "type": "string",
+      "description": "User who reviewed"
+    },
+    "reviewedDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approvedBy": {
+      "type": "string",
+      "description": "User who approved"
+    },
+    "approvedDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approvalReason": {
+      "type": "string",
+      "description": "Reason for approval/rejection"
+    },
+    "paidDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "transactionId": {
+      "type": "string",
+      "description": "Links to Transaction.id once payment executed"
+    },
+    "passportTransactionId": {
+      "type": "string",
+      "description": "Passport API transaction ID"
+    },
+    "recipientAccountId": {
+      "type": "string",
+      "description": "External bank account ID for disbursement"
+    },
+    "paymentMethod": {
+      "type": "string",
+      "enum": [
+        "ACH",
+        "WIRE"
+      ],
+      "description": "How funds will be sent"
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Supporting documents"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    },
+    "reconciliationStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "MATCHED",
+        "MISMATCH",
+        "MANUAL_REVIEW"
+      ],
+      "default": "PENDING"
+    },
+    "reconciledDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "aiReviewStatus": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "FAIL",
+        "NEEDS_REVIEW",
+        "NOT_RUN"
+      ],
+      "default": "NOT_RUN",
+      "description": "AI document review status"
+    },
+    "aiFlags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Issues flagged by AI review"
+    },
+    "aiSuggestedChecks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Manual checks suggested by AI"
+    },
+    "aiReviewedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "aiReviewedBy": {
+      "type": "string"
+    },
+    "supportingDocIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Supporting document IDs reviewed"
+    },
+    "adminAcknowledgedReview": {
+      "type": "boolean",
+      "default": false,
+      "description": "Admin acknowledged AI NEEDS_REVIEW flags"
+    },
+    "adminAcknowledgedBy": {
+      "type": "string"
+    },
+    "adminAcknowledgedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "passportAccountId",
+    "requestedAmount",
+    "status"
+  ]
+}
